@@ -1283,8 +1283,11 @@ class Actualizar(unittest.TestCase):
         v, _, items = version.HISTORY[0]
         t = notas_version.notes(v, repo='usuario/nube2stl')
         self.assertTrue(t.startswith('## Novedades'))
-        self.assertEqual(t.count('\n- **'), len(items) + 2 - sum(1 for x in items
-                                                               if notas_version.lead(x) == x))
+        bin_ = 3 if '## Descargas' in t else 0          # desde la 0.27.0: Windows, macOS y Linux en Descargas
+        self.assertEqual(t.count('\n- **'), len(items) + 2 + bin_ - sum(1 for x in items
+                                                                      if notas_version.lead(x) == x))
+        self.assertEqual('## Descargas' in t, notas_version._ge(v, notas_version.FIRST_BINARIES))
+        self.assertNotIn('## Descargas', notas_version.notes('0.26.0', prev='0.25.1'))   # antes no había ejecutables
         self.assertIn('Buscar actualizaciones', t)
         self.assertIn(f'compare/v{version.HISTORY[1][0]}...v{v}', t)
         # 0.21.1 no se publicó aparte: sus novedades van en las notas de la 0.22.0, comparada con la v0.21.0

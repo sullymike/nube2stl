@@ -127,7 +127,10 @@ def cli(argv):
 def main(argv):
     for s in (sys.stdout, sys.stderr):      # la consola de Windows (cp1252) no tiene «→», «≈»…: que no falle
         if s is not None and hasattr(s, 'reconfigure'):
-            s.reconfigure(errors='replace')
+            if sys.platform == 'win32' and not s.isatty():     # a un fichero o a otro programa: UTF-8
+                s.reconfigure(encoding='utf-8', errors='replace')
+            else:
+                s.reconfigure(errors='replace')
     if not argv or argv[0] in ('-h', '--help'):
         print(__doc__)
         return 0

@@ -507,6 +507,29 @@ que el resto.
 
 ---
 
+## H. Ejecutables e instaladores hechos por GitHub — *HECHO el 01-12-2026, para la 0.27.0*
+
+Pedido: ejecutables e instaladores para Linux, Windows y macOS (las dos arquitecturas), que GitHub construya solo
+al publicar una versión.
+
+- `.github/workflows/construir.yml`: matriz Linux (ubuntu-22.04, glibc 2.35, `open3d-cpu`), Windows
+  (windows-latest), macOS Apple Silicon (macos-15) y Intel (macos-15-intel, Python 3.10 y Open3D 0.18, sin E57). Lo
+  llama `publicar.yml` tras crear la versión y sube los ficheros a ella; a mano (Run workflow) deja *artifacts*.
+- `empaquetar/comprobar.py`, en cada sistema antes de empaquetar: `--version` de la consola y de la ventana (que la
+  reenvía), una losa en mapa de alturas y una esfera con Poisson (cerradas), y la ventana arranca y se cierra sola
+  (`NUBE2STL_PRUEBA_ARRANQUE`).
+- Paquetes: AppImage, .deb y .tar.gz (`linux.sh`); instalador Inno Setup y .zip portátil (`windows.iss`); .dmg y .zip
+  con firma ad hoc (`mac.sh`). Tamaños: 280–400 MB.
+- Problemas encontrados al montarlo: PyInstaller se caía recorriendo `pyqtgraph.examples`; la consola de Windows
+  (cp1252) no podía escribir «≈»; Open3D 0.18 importa scikit-learn; **en macOS la ventana cargaba el Qt de PyMeshLab**
+  («Cannot mix incompatible Qt library»): la .app lleva la ventana sin PyMeshLab y la consola en
+  `Contents/Resources/consola` (`relief.console_exe`).
+- Buscar actualizaciones baja el fichero de este equipo (`actualizar.asset_for_this`); las notas llevan la tabla de
+  descargas desde `FIRST_BINARIES`.
+- Pendiente: firma de Apple (notarizar) y de Windows (SmartScreen), que necesitan certificados de pago.
+
+---
+
 ## Ideas para después (sin estudiar)
 
 - **Fallo visto y ARREGLADO el 17-11-2026 (0.23.0; venía de antes):** el bloque de ejemplo con «Resolución» manual

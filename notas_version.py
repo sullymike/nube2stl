@@ -42,7 +42,8 @@ def downloads(v):
             '(el .dmg lo explica en `LEEME.txt`). En Mac Intel no se leen nubes E57.',
             '- **Linux:** con el .deb queda en el menú de aplicaciones y como orden `nube2stl`; la AppImage es un solo '
             'fichero (`chmod +x` y abrirlo). También está la carpeta en `.tar.gz`.',
-            '- Los ejecutables no se actualizan solos: *Buscar actualizaciones* avisa y abre esta página.']
+            '- Los ejecutables no se actualizan solos: *Ayuda › Buscar actualizaciones* avisa y baja el fichero de tu '
+            'sistema; luego se instala como la primera vez.']
 
 
 def notes(tag, repo=None, prev=None):

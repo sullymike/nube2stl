@@ -1,6 +1,6 @@
 """Versión, autoría e historial de cambios de nube2stl."""
 
-__version__ = '0.26.0'
+__version__ = '0.27.0'
 AUTHOR = 'Jorge Sánchez'
 YEAR = '2026'
 # repositorio de GitHub donde se publican las versiones («usuario/nube2stl»); '' = aún sin publicar
@@ -8,6 +8,18 @@ GITHUB_REPO = 'sullymike/nube2stl'
 
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
+    ('0.27.0', 'diciembre 2026', [
+        'Ejecutables e instaladores para Windows, Linux y macOS, sin instalar Python: instalador .exe y .zip portátil '
+        '(Windows), AppImage, .deb y .tar.gz (Linux), .dmg y .zip para Apple Silicon y para Intel (macOS). Los '
+        'construye GitHub al publicar cada versión y antes de subirlos comprueba en cada sistema que la ventana '
+        'arranca y que salen piezas en mapa de alturas y con Poisson',
+        'Buscar actualizaciones: «Descargarla» baja directamente el fichero que corresponde a este equipo (el '
+        'instalador en Windows, el .dmg de su procesador en macOS, la AppImage, el .deb o el .tar.gz en Linux)',
+        'Las notas de cada versión llevan una tabla de descargas por sistema',
+        'Zonas de detalle también en las piezas de dos caras: las zonas van en la cara y el reverso sigue con la '
+        'resolución general (antes las zonas se ignoraban con reverso)',
+        'Si Open3D no se puede cargar, el aviso dice por qué',
+    ]),
     ('0.26.0', 'noviembre 2026', [
         'Zonas de detalle con Poisson (objeto, terreno, bloque, 3d): mucha menos memoria. Antes las zonas subían la '
         'profundidad de Poisson en toda la pieza; ahora Poisson se hace con la resolución general y después, solo en '
