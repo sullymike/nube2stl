@@ -18,7 +18,7 @@ def _need_o3d():
         return o3d
     except ImportError as e:
         raise RuntimeError('El modo 3D necesita Open3D (pip install open3d). Ejecuta el programa con '
-                           '.venv/bin/python o instala Open3D.') from e
+                           '.venv/bin/python o instala Open3D. (Error al cargarlo: ' + str(e) + ')') from e
 
 
 def reconstruct3d(hm, prm, log=lambda s: None):

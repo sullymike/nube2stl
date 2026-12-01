@@ -96,7 +96,8 @@ def latest(r=None, timeout=10):
         if parse_version(tag):
             return dict(version=tag.lstrip('v'), tag=tag, url=d.get('html_url') or page_url(r),
                         notes=(d.get('body') or '').strip(), date=(d.get('published_at') or '')[:10],
-                        zip=d.get('zipball_url') or f'{base}/zipball/{tag}')
+                        zip=d.get('zipball_url') or f'{base}/zipball/{tag}',
+                        assets=[(a.get('name', ''), a.get('browser_download_url', '')) for a in d.get('assets') or []])
     except UpdateError as e:
         if 'No se encuentra' not in str(e):            # sin «releases»: probar con las etiquetas
             raise
@@ -126,6 +127,28 @@ def _git(*args, cwd=HERE, timeout=120):
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
+def asset_for_this(assets, system=None, machine=None, appimage=None, exe=None):
+    """Del listado de ficheros de una versión [(nombre, url)], el que le sirve a este equipo (ejecutables hechos por
+    construir.yml), o None: Windows, el instalador; macOS, el .dmg de su procesador; Linux, la AppImage si se abrió
+    desde una, el .deb si está instalado en /opt (así lo deja el .deb) y si no la carpeta en .tar.gz."""
+    import platform
+    system = system or sys.platform
+    machine = (machine or platform.machine()).lower()
+    if system == 'win32':
+        ends = ('-windows-x64-instalador.exe',)
+    elif system == 'darwin':
+        ends = ('-macos-arm64.dmg',) if machine in ('arm64', 'aarch64') else ('-macos-x86_64.dmg',)
+    else:
+        appimage = os.environ.get('APPIMAGE') if appimage is None else appimage
+        exe = sys.executable if exe is None else exe
+        ends = (('.AppImage',) if appimage else ('_amd64.deb',) if exe.startswith('/opt/nube2stl') else
+                ('-linux-x86_64.tar.gz',))
+    for name, url in assets or []:
+        if name.endswith(ends):
+            return name, url
+    return None
+
+
 def install_kind(folder=HERE):
     if getattr(sys, 'frozen', False):
         return 'ejecutable'
@@ -136,7 +159,7 @@ def install_kind(folder=HERE):
 
 KIND_TEXT = {'git': 'copia de git: se actualiza con «git pull»',
              'carpeta': 'carpeta con el código: se descargan los ficheros nuevos y se guardan los de ahora',
-             'ejecutable': 'ejecutable: hay que descargar la versión nueva y sustituir la carpeta'}
+             'ejecutable': 'ejecutable: se descarga el instalador de la versión nueva (o la página, si no lo hay)'}
 
 
 def _sha(path):

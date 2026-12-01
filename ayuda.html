@@ -1718,21 +1718,40 @@ versiones más nuevas). Después, una sola vez:</p>
 <p>La instalación crea <code>.venv</code> dentro de la carpeta con las librerías de <code>requisitos.txt</code> (unos 2 GB;
 tarda unos minutos y necesita Internet). Tus impresoras guardadas no viajan con la carpeta; los ajustes guardados en .json sí.</p>
 
-<h3 id="ejecutable">Ejecutable para Windows (o Linux)</h3>
-<p>Para usar el programa en un equipo sin Python se puede construir un ejecutable con PyInstaller. Hay que hacerlo
-<b>en el mismo sistema</b> en el que se va a usar: el de Windows se construye en Windows.</p>
-<ol>
-  <li>Instala Python 3.12 (o 3.11) desde python.org, con el lanzador <code>py</code>.</li>
-  <li>Copia la carpeta del programa y haz doble clic en <code>construir_windows.bat</code>. La primera vez descarga las
-      librerías (unos 2 GB) y tarda varios minutos.</li>
-  <li>El resultado es la carpeta <code>dist\nube2stl</code>: <code>nube2stl.exe</code> abre la aplicación y
-      <code>nube2stl-consola.exe --cli entrada.ply salida.stl …</code> es la línea de comandos. Hay que repartir la
-      <b>carpeta entera</b> (por ejemplo, en un .zip): el .exe solo no funciona.</li>
-</ol>
-<p>Son dos ejecutables porque PyMeshLab trae su propia versión de Qt, que no puede convivir con la de la interfaz: la
-generación y la simplificación se hacen en procesos aparte con el de consola. Windows avisará la primera vez
-(«Windows protegió su PC») porque el ejecutable no está firmado: <i>Más información → Ejecutar de todos modos</i>.
-En Linux, <code>construir_linux.sh</code> hace lo mismo, aunque allí basta con ejecutar <code>python3 nube2stl.py</code>.</p>
+<h3 id="ejecutable">Ejecutables e instaladores (Windows, Linux y macOS)</h3>
+<p>Desde la versión 0.27, cada versión publicada en GitHub trae el programa listo para usar, sin instalar Python. Están
+en la página de la versión, en <i>Assets</i>:</p>
+<table>
+<tr><th>Sistema</th><th>Para instalar</th><th>Sin instalar</th></tr>
+<tr><td>Windows 10 u 11 (64 bits)</td><td><code>…-windows-x64-instalador.exe</code>: menú Inicio, icono en el
+  escritorio y desinstalador; no pide permisos de administrador</td><td><code>…-windows-x64-portatil.zip</code>:
+  descomprimir y abrir <code>nube2stl.exe</code></td></tr>
+<tr><td>Linux x86_64 (Ubuntu 22.04 o posterior)</td><td><code>nube2stl_…_amd64.deb</code>: menú de aplicaciones y
+  la orden <code>nube2stl</code></td><td><code>…-linux-x86_64.AppImage</code>: un solo fichero; darle permiso de
+  ejecución y abrirlo. También la carpeta en <code>.tar.gz</code></td></tr>
+<tr><td>macOS con Apple Silicon (M1, M2…)</td><td><code>…-macos-arm64.dmg</code>: arrastrar nube2stl a
+  Aplicaciones</td><td><code>…-macos-arm64.zip</code></td></tr>
+<tr><td>macOS con Intel</td><td><code>…-macos-x86_64.dmg</code></td><td><code>…-macos-x86_64.zip</code>
+  (sin lectura de E57: esa librería no existe para Mac Intel)</td></tr>
+</table>
+<p>No están firmados por Microsoft ni por Apple. En Windows, si aparece «Windows protegió su PC»: <i>Más información
+› Ejecutar de todas formas</i>. En macOS, la primera vez: clic derecho sobre nube2stl › <i>Abrir</i>, y otra vez
+<i>Abrir</i> en el aviso (si dice que está dañada: <code>xattr -dr com.apple.quarantine
+/Applications/nube2stl.app</code> en el Terminal).</p>
+<p>Son dos ejecutables: <code>nube2stl</code> abre la aplicación y <code>nube2stl-consola --cli entrada.ply
+salida.stl …</code> es la línea de comandos (en macOS está dentro, en
+<code>nube2stl.app/Contents/MacOS/</code>). Son dos porque PyMeshLab trae su propia versión de Qt, que no puede
+convivir con la de la interfaz: la generación y la simplificación se hacen en procesos aparte con el de consola.</p>
+<p>Los ejecutables no se cambian a sí mismos: <i>Ayuda › Buscar actualizaciones</i> avisa de la versión nueva y
+<i>Descargarla</i> baja el fichero que corresponde a ese equipo (el instalador en Windows, el .dmg de su procesador
+en macOS; en Linux, la AppImage, el .deb o la carpeta, según cómo se instaló).</p>
+<p><b>Cómo se hacen.</b> Al publicar una versión (subir la etiqueta <code>vX.Y.Z</code>), GitHub construye en sus
+máquinas de cada sistema (<code>.github/workflows/construir.yml</code>), prueba cada ejecutable
+(<code>empaquetar/comprobar.py</code>: la versión, una pieza por mapa de alturas y otra por Poisson, y que la
+ventana se abre) y sube los ficheros a la versión. También se puede lanzar a mano en <i>Actions › construir</i>,
+sin publicar nada. Para construirlo en un equipo propio: <code>construir_windows.bat</code> o
+<code>construir_linux.sh</code> (dejan la carpeta <code>dist/nube2stl</code>), y en macOS <code>pyinstaller
+nube2stl.spec</code> (deja <code>dist/nube2stl.app</code>).</p>
 
 </body>
 </html>

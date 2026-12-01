@@ -31,7 +31,7 @@ jobs:
             python: '3.12'
             open3d: open3d
           - nombre: macOS Apple Silicon
-            os: macos-14
+            os: macos-15
             python: '3.12'
             open3d: open3d
             arq: arm64

@@ -1240,6 +1240,27 @@ class Actualizar(unittest.TestCase):
     """Buscar e instalar versiones nuevas (actualizar.py) sin salir a internet: GitHub se sustituye por respuestas
     preparadas, el .zip de la versión se hace aquí y el «repositorio remoto» es otra carpeta de git."""
 
+    def test_descarga_para_cada_sistema(self):
+        """El ejecutable no puede cambiarse a sí mismo: «Descargarla» baja el fichero de la versión que le sirve a
+        ese equipo (los nombres los ponen empaquetar/linux.sh, windows.iss y mac.sh)."""
+        import actualizar
+        v = '0.27.0'
+        names = [f'nube2stl-{v}-windows-x64-instalador.exe', f'nube2stl-{v}-windows-x64-portatil.zip',
+                 f'nube2stl_{v}_amd64.deb', f'nube2stl-{v}-linux-x86_64.AppImage',
+                 f'nube2stl-{v}-linux-x86_64.tar.gz', f'nube2stl-{v}-macos-arm64.dmg',
+                 f'nube2stl-{v}-macos-arm64.zip', f'nube2stl-{v}-macos-x86_64.dmg', f'nube2stl-{v}-macos-x86_64.zip']
+        assets = [(n, 'https://ejemplo/' + n) for n in names]
+        pick = lambda **k: actualizar.asset_for_this(assets, **k)[0]          # noqa: E731
+        self.assertEqual(pick(system='win32', machine='AMD64'), names[0])
+        self.assertEqual(pick(system='darwin', machine='arm64'), names[5])
+        self.assertEqual(pick(system='darwin', machine='x86_64'), names[7])
+        self.assertEqual(pick(system='linux', machine='x86_64', appimage='/home/x/n.AppImage', exe='/tmp/.mount/n'),
+                         names[3])
+        self.assertEqual(pick(system='linux', machine='x86_64', appimage='', exe='/opt/nube2stl/nube2stl'), names[2])
+        self.assertEqual(pick(system='linux', machine='x86_64', appimage='', exe='/home/x/nube2stl/nube2stl'),
+                         names[4])
+        self.assertIsNone(actualizar.asset_for_this([], system='win32'))  # versiones sin ejecutables: la página
+
     def test_notas_de_la_version(self):
         """Las notas que publica GitHub (notas_version.py, desde version.HISTORY): novedades con el tema en negrita,
         cómo instalar o actualizar y el enlace a los cambios desde la versión anterior."""

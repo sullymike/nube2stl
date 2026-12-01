@@ -1391,7 +1391,15 @@ class UpdateDialog(QDialog):
 
     def go(self):
         if self.info and self.info['kind'] == 'ejecutable':
-            return self.open_page()
+            a = self.mod.asset_for_this(self.info.get('assets'))      # el instalador de este sistema, si está
+            if a is None:
+                return self.open_page()
+            from PyQt5.QtGui import QDesktopServices
+            self.text.setMarkdown(f'Descargando **{a[0]}** con el navegador. Cuando acabe, ábrelo para instalar la '
+                                  f'versión nueva (cierra antes nube2stl).\n\nSi no empieza, la página de la '
+                                  f'versión: {self.info.get("url", "")}')
+            QDesktopServices.openUrl(QUrl(a[1]))
+            return None
         self.b_go.setEnabled(False)
         self.text.clear()
         self.head.setText(f'<b>Actualizando a la {self.info["version"]}…</b>')

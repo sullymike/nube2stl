@@ -84,14 +84,24 @@ uso de cada parte del programa. En GitHub las pruebas rápidas se lanzan solas e
 
 3. GitHub publica la versión (*release*) con las novedades de `HISTORY` (`.github/workflows/publicar.yml`). La etiqueta
    tiene que coincidir con `version.py`. Esa versión es la que encuentra «Buscar actualizaciones» en los equipos donde
-   está instalado.
+   está instalado. Después construye los ejecutables e instaladores de Linux, Windows y macOS y los añade a la versión
+   (tarda unos 30 minutos).
 
-## Ejecutable
+## Ejecutables e instaladores
 
-Para equipos sin Python se puede construir un ejecutable con PyInstaller: `construir_windows.bat` o
-`construir_linux.sh`, en el mismo sistema en el que se va a usar. Está explicado en la ayuda, en el apartado
-«Ejecutable para Windows (o Linux)». El ejecutable no se actualiza solo; «Buscar actualizaciones» abre la página de
-descarga.
+Cada versión publicada trae el programa listo para usar, sin Python, en *Releases › Assets*:
+
+| Sistema | Para instalar | Sin instalar |
+|---|---|---|
+| Windows 10 u 11 (64 bits) | `…-windows-x64-instalador.exe` | `…-windows-x64-portatil.zip` |
+| Linux x86_64 (Ubuntu 22.04+) | `nube2stl_…_amd64.deb` | `…-linux-x86_64.AppImage` o `.tar.gz` |
+| macOS Apple Silicon | `…-macos-arm64.dmg` | `…-macos-arm64.zip` |
+| macOS Intel | `…-macos-x86_64.dmg` | `…-macos-x86_64.zip` |
+
+No están firmados: en Windows, *Más información › Ejecutar de todas formas*; en macOS, la primera vez clic derecho ›
+*Abrir*. Los hace GitHub al publicar una versión (`.github/workflows/construir.yml`, con los guiones de
+`empaquetar/`), después de comprobar cada ejecutable; también se puede lanzar a mano en *Actions › construir*. En un
+equipo propio: `construir_windows.bat`, `construir_linux.sh` o, en macOS, `pyinstaller nube2stl.spec`.
 
 ---
 

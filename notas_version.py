@@ -17,6 +17,34 @@ def lead(item):
     return item
 
 
+FIRST_BINARIES = '0.27.0'         # primera versión con ejecutables e instaladores (construir.yml)
+
+
+def _ge(a, b):
+    return tuple(int(x) for x in a.split('.')) >= tuple(int(x) for x in b.split('.'))
+
+
+def downloads(v):
+    """Qué fichero descargar en cada sistema (los nombres los ponen empaquetar/linux.sh, windows.iss y mac.sh)."""
+    return ['', '## Descargas', '',
+            'Elige la fila de tu sistema, en *Assets* aquí abajo. No hace falta instalar Python.', '',
+            '| Sistema | Para instalar | Sin instalar |',
+            '|---|---|---|',
+            f'| Windows 10 u 11 (64 bits) | `nube2stl-{v}-windows-x64-instalador.exe` '
+            f'| `nube2stl-{v}-windows-x64-portatil.zip` (descomprimir y abrir `nube2stl.exe`) |',
+            f'| Linux x86_64 (Ubuntu 22.04 o posterior) | `nube2stl_{v}_amd64.deb` '
+            f'| `nube2stl-{v}-linux-x86_64.AppImage` (permiso de ejecución y doble clic) |',
+            f'| macOS con Apple Silicon (M1, M2…) | `nube2stl-{v}-macos-arm64.dmg` | `nube2stl-{v}-macos-arm64.zip` |',
+            f'| macOS con Intel | `nube2stl-{v}-macos-x86_64.dmg` | `nube2stl-{v}-macos-x86_64.zip` |',
+            '',
+            '- **Windows:** si SmartScreen avisa de un editor desconocido, *Más información › Ejecutar de todas formas*.',
+            '- **macOS:** la aplicación no está firmada por Apple. La primera vez, clic derecho sobre nube2stl › *Abrir* '
+            '(el .dmg lo explica en `LEEME.txt`). En Mac Intel no se leen nubes E57.',
+            '- **Linux:** con el .deb queda en el menú de aplicaciones y como orden `nube2stl`; la AppImage es un solo '
+            'fichero (`chmod +x` y abrirlo). También está la carpeta en `.tar.gz`.',
+            '- Los ejecutables no se actualizan solos: *Buscar actualizaciones* avisa y abre esta página.']
+
+
 def notes(tag, repo=None, prev=None):
     """Notas de la versión tag. prev: la versión publicada anterior (por defecto, la anterior de HISTORY; '' si es
     la primera publicada: sin enlace a los cambios); si hubo versiones en medio que no se publicaron aparte, sus
@@ -38,10 +66,12 @@ def notes(tag, repo=None, prev=None):
         else:
             out += ['', f'### También de la {v} (no se publicó aparte)', '']
         out += [f'- {lead(x)}' for x in items]
+    if _ge(tag, FIRST_BINARIES):
+        out += downloads(tag)
     out += ['', '## Instalar o actualizar', '',
             '- **Ya instalado:** *Ayuda › Buscar actualizaciones…* la descarga e instala (o `git pull` si se '
             'instaló con git, o `python3 consola.py --actualizar`).',
-            '- **Instalación nueva:** descarga *Source code (zip)* aquí abajo, o `git clone`, y ejecuta '
+            '- **Desde el código fuente:** descarga *Source code (zip)* aquí abajo, o `git clone`, y ejecuta '
             '`instalar_linux.sh` o `instalar_windows.bat`. Hace falta Python 3.10, 3.11 o 3.12.',
             '- La ayuda completa está dentro del programa (**F1**) y en `ayuda.html`.']
     if prev and repo:

@@ -40,6 +40,8 @@ def run(args, timeout=900, env=None):
 
 
 def main(folder, work=None):
+    for s in (sys.stdout, sys.stderr):                # la consola de Windows (cp1252) no admite «›», «≈»…
+        s.reconfigure(encoding='utf-8', errors='replace')
     ext = '.exe' if sys.platform == 'win32' else ''
     con = os.path.join(folder, 'nube2stl-consola' + ext)
     gui = os.path.join(folder, 'nube2stl' + ext)

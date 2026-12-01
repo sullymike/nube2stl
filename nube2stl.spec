@@ -28,8 +28,11 @@ common_excludes = ['tkinter', 'IPython', 'jupyter', 'notebook', 'PyQt6', 'PySide
 con_a = Analysis(['consola.py'], pathex=['.'], datas=datas, binaries=binaries, hiddenimports=hidden,
                  excludes=common_excludes + ['PyQt5', 'pyqtgraph', 'OpenGL', 'matplotlib.backends.backend_qtagg',
                                              'matplotlib.backends.backend_qt', 'gi'])
-# ---- ventana
-d, b, h = collect_all('pyqtgraph')
+# ---- ventana (pyqtgraph sin sus ejemplos ni Jupyter: al recorrerlos abren ventanas y PyInstaller se cae sin pantalla)
+from PyInstaller.utils.hooks import collect_data_files
+d = collect_data_files('pyqtgraph', excludes=['**/examples/**'])
+b = collect_dynamic_libs('pyqtgraph')
+h = collect_submodules('pyqtgraph', filter=lambda n: not n.startswith(('pyqtgraph.examples', 'pyqtgraph.jupyter')))
 gui_a = Analysis(['nube2stl.py'], pathex=['.'], datas=datas + d, binaries=binaries + b,
                  hiddenimports=hidden + h + collect_submodules('OpenGL') +
                  ['consola', 'asistente', 'memoria', 'orientar', 'visor', 'impresoras', 'recetas', 'ventana_registro'],
