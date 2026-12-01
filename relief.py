@@ -72,14 +72,24 @@ def preload_pymeshlab_qt():
         pend = left
 
 
+def console_exe():
+    """El ejecutable de consola junto al de la ventana (en macOS, dentro de la .app: Contents/Resources/consola,
+    porque lleva su propio Qt, el de PyMeshLab). None si no está."""
+    name = 'nube2stl-consola' + ('.exe' if sys.platform == 'win32' else '')
+    d = os.path.dirname(os.path.abspath(sys.executable))
+    for c in (os.path.join(d, name), os.path.join(d, '..', 'Resources', 'consola', name)):
+        if os.path.exists(c):
+            return os.path.normpath(c)
+    return None
+
+
 def helper_cmd(name, *args):
     """Orden para lanzar un proceso auxiliar ('proceso' o 'decimar').
     Desde el código fuente: el mismo Python con el script. En el ejecutable: el ejecutable de consola
     (nube2stl-consola) con --proceso / --decimar, porque ahí no hay un Python aparte."""
     if FROZEN:
-        d = os.path.dirname(sys.executable)
-        exe = os.path.join(d, 'nube2stl-consola' + ('.exe' if sys.platform == 'win32' else ''))
-        return [exe if os.path.exists(exe) else sys.executable, f'--{name}', *args]
+        exe = console_exe()
+        return [exe or sys.executable, f'--{name}', *args]
     return [sys.executable, '-u', os.path.join(HERE, f'{name}.py'), *args]
 
 

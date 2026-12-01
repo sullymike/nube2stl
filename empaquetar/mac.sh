@@ -12,7 +12,12 @@ OUT=paquetes
 mkdir -p "$OUT"
 APP=dist/nube2stl.app
 # firma «ad hoc» de toda la aplicación (sin ella, en Apple Silicon no arranca nada que se haya tocado al empaquetar)
+# la consola va en Resources/consola (con su propio Qt): sus binarios se firman uno a uno, luego la aplicación
+find "$APP/Contents/Resources/consola" -type f | while read -r f; do
+  if file "$f" | grep -q Mach-O; then codesign --force --sign - "$f"; fi
+done
 codesign --force --deep --sign - "$APP"
+codesign --verify --deep "$APP" && echo "firma ad hoc correcta"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$OUT/nube2stl-$V-macos-$A.zip"
 
 STAGE=build/dmg
@@ -29,7 +34,7 @@ nube2stl $V para macOS ($A)
    con doble clic.
    Si dice que «está dañada», en el Terminal:  xattr -dr com.apple.quarantine /Applications/nube2stl.app
 
-Línea de comandos: /Applications/nube2stl.app/Contents/MacOS/nube2stl-consola --help
+Línea de comandos: /Applications/nube2stl.app/Contents/Resources/consola/nube2stl-consola --help
 Más información: https://github.com/sullymike/nube2stl
 EOF
 hdiutil create -volname "nube2stl $V" -srcfolder "$STAGE" -ov -format UDZO "$OUT/nube2stl-$V-macos-$A.dmg"

@@ -56,6 +56,8 @@ def main(folder, work=None):
         s.reconfigure(encoding='utf-8', errors='replace')
     ext = '.exe' if sys.platform == 'win32' else ''
     con = os.path.join(folder, 'nube2stl-consola' + ext)
+    if not os.path.isfile(con):                       # macOS: Contents/Resources/consola
+        con = os.path.join(folder, '..', 'Resources', 'consola', 'nube2stl-consola')
     gui = os.path.join(folder, 'nube2stl' + ext)
     for f in (con, gui):
         if not os.path.isfile(f):
@@ -68,6 +70,7 @@ def main(folder, work=None):
     out = run([con, '--version'])
     if 'nube2stl' not in out:
         raise SystemExit('FALLO: --version no dice la versión')
+    run([gui, '--version'])                           # la ventana pasa la orden a la consola (y la encuentra)
     for mode, cloud_, extra in (('alturas', src, []), ('objeto', ball, ['--poisson_depth', '8', '--cut', '0'])):
         stl = os.path.join(work, f'{mode}.stl')
         run([con, '--cli', cloud_, stl, '--mode', mode, '--target_len', '100', '--units', 'mm'] + extra)

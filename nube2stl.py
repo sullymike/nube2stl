@@ -38,8 +38,11 @@ if len(sys.argv) > 1 and sys.argv[1] in CONSOLE_ARGS:
     if FROZEN:
         # el ejecutable de ventana ya ha cargado Qt al arrancar: se pasa la orden al ejecutable de consola
         import subprocess
-        exe = os.path.join(os.path.dirname(sys.executable),
-                           'nube2stl-consola' + ('.exe' if sys.platform == 'win32' else ''))
+        name = 'nube2stl-consola' + ('.exe' if sys.platform == 'win32' else '')
+        d = os.path.dirname(os.path.abspath(sys.executable))
+        exe = os.path.join(d, name)
+        if not os.path.exists(exe):                               # macOS: dentro de la .app, en Resources
+            exe = os.path.join(d, '..', 'Resources', 'consola', name)
         sys.exit(subprocess.call([exe] + sys.argv[1:]))
     import consola
     sys.exit(consola.main(sys.argv[1:]))
