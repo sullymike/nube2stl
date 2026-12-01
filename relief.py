@@ -53,8 +53,10 @@ def preload_pymeshlab_qt():
     import ctypes
     import glob
     base = os.path.join(HERE, 'pymeshlab')
-    pend = [f for pat in ('*Qt5*.so*', '*Qt5*.dll', '*icu*.so*', '*icu*.dll')
+    pend = [f for pat in ('*Qt5*.so*', '*Qt5*.dll', '*icu*.so*', '*icu*.dll', '*Qt5*.dylib', '*icu*.dylib')
             for d in (base, os.path.join(base, 'lib')) for f in glob.glob(os.path.join(d, pat))]
+    # macOS: Qt va en frameworks (pymeshlab/Frameworks/QtCore.framework/Versions/5/QtCore)
+    pend += glob.glob(os.path.join(base, 'Frameworks', 'Qt*.framework', 'Versions', '*', 'Qt*'))
     order = ['icu', 'Core', 'DBus', 'Gui', 'Network', 'Xml', 'Widgets', 'OpenGL', 'Svg']   # dependencias primero
     pend.sort(key=lambda f: (next((i for i, k in enumerate(order) if k in os.path.basename(f)), len(order)), f))
     mode = getattr(ctypes, 'RTLD_GLOBAL', 0)

@@ -4476,6 +4476,13 @@ def main():
         w.show()
         if splash is not None:
             splash.finish(w)
+        smoke = os.environ.get('NUBE2STL_PRUEBA_ARRANQUE')   # comprobación de los ejecutables (empaquetar/)
+        if smoke:
+            def done():
+                with open(smoke, 'w', encoding='utf-8') as f:
+                    f.write(f'ok {__version__} {w.width()}x{w.height()}\n')
+                app.quit()
+            QTimer.singleShot(3000, done)
         if len(sys.argv) > 1 and os.path.isfile(sys.argv[1]):
             w.start(load_task, (sys.argv[1], w.params()), w.on_loaded)
     # la portada se ve al menos 1,5 s (un clic la cierra antes)

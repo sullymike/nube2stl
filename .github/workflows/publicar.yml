@@ -1,4 +1,5 @@
-# Al subir una etiqueta vX.Y.Z se publica la versión («release») con sus novedades, sacadas de version.py.
+# Al subir una etiqueta vX.Y.Z se publica la versión («release») con sus novedades, sacadas de version.py, y
+# después se construyen y se le añaden los ejecutables e instaladores de Linux, Windows y macOS (construir.yml).
 # Es lo que encuentra Ayuda › Buscar actualizaciones en los equipos donde está instalado el programa.
 #   git tag v0.21.0 && git push origin v0.21.0
 name: publicar
@@ -24,7 +25,18 @@ jobs:
           PY
           python3 notas_version.py "${GITHUB_REF_NAME#v}" > notas.md
           cat notas.md
+      - name: Versión
+        id: v
+        run: echo "v=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
       - name: Publicar la versión
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --title "nube2stl $GITHUB_REF_NAME" --notes-file notas.md
+    outputs:
+      version: ${{ steps.v.outputs.v }}
+
+  ejecutables:
+    needs: release
+    uses: ./.github/workflows/construir.yml
+    with:
+      version: ${{ needs.release.outputs.version }}

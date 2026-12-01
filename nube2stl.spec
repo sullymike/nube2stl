@@ -5,6 +5,8 @@
 # Son dos ejecutables porque PyMeshLab trae su propio Qt, incompatible con el de PyQt5, y PyInstaller carga PyQt5
 # al arrancar cualquier ejecutable que lo incluya: el de consola se construye sin PyQt5.
 # Uso:  pyinstaller --noconfirm nube2stl.spec      (Windows: construir_windows.bat · Linux: construir_linux.sh)
+# En macOS sale además dist/nube2stl.app. Los paquetes de cada sistema (AppImage, .deb, instalador de Windows,
+# .dmg) los hace GitHub al publicar una versión: .github/workflows/construir.yml y la carpeta empaquetar/.
 import sys
 from PyInstaller.utils.hooks import collect_all, collect_dynamic_libs, collect_submodules
 
@@ -33,9 +35,21 @@ gui_a = Analysis(['nube2stl.py'], pathex=['.'], datas=datas + d, binaries=binari
                  ['consola', 'asistente', 'memoria', 'orientar', 'visor', 'impresoras', 'recetas', 'ventana_registro'],
                  excludes=common_excludes)
 
-icon = 'iconos/logo.ico' if sys.platform == 'win32' else None
+icon = {'win32': 'iconos/logo.ico', 'darwin': 'iconos/logo.png'}.get(sys.platform)   # macOS: Pillow lo pasa a .icns
 gui_pyz, con_pyz = PYZ(gui_a.pure), PYZ(con_a.pure)
 gui = EXE(gui_pyz, gui_a.scripts, [], exclude_binaries=True, name='nube2stl', console=False, icon=icon, upx=False)
 con = EXE(con_pyz, con_a.scripts, [], exclude_binaries=True, name='nube2stl-consola', console=True, icon=icon,
           upx=False)
 coll = COLLECT(gui, gui_a.binaries, gui_a.datas, con, con_a.binaries, con_a.datas, name='nube2stl', upx=False)
+if sys.platform == 'darwin':          # macOS: aplicación nube2stl.app (la consola va dentro, en Contents/MacOS)
+    sys.path.insert(0, SPECPATH)
+    import version
+    app = BUNDLE(coll, name='nube2stl.app', icon=icon, bundle_identifier='io.github.sullymike.nube2stl',
+                 version=version.__version__,
+                 info_plist={'CFBundleName': 'nube2stl', 'CFBundleDisplayName': 'nube2stl',
+                             'CFBundleShortVersionString': version.__version__,
+                             'NSHighResolutionCapable': True, 'LSMinimumSystemVersion': '11.0',
+                             'CFBundleDocumentTypes': [{'CFBundleTypeName': 'Nube de puntos o malla',
+                                                        'CFBundleTypeRole': 'Viewer',
+                                                        'CFBundleTypeExtensions': ['ply', 'xyz', 'pts', 'las', 'laz',
+                                                                                   'e57', 'obj', 'stl']}]})
