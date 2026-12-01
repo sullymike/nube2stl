@@ -460,7 +460,9 @@ que el resto.
     molde, exageración, realce, rectángulo y marco. `zone_full_grid` rehace la rejilla fina entera para medir.
     Medido (la misma losa): error dentro 0,092 (antes 0,097), fuera 0,296; malla sin simplificar 141.000 triángulos
     (antes 336.000), simplificada 14.900 (antes 15.900), 6,2 s y 407 MB (antes 22,7 s y 517 MB). Cerrada con
-    contorno, rectángulo, marco y molde. Con reverso, sin zonas (aviso).
+    contorno, rectángulo, marco y molde. Con reverso, sin zonas (aviso). — *Con reverso HECHO el 01-12-2026*: la
+    cara de abajo de `_mesh_zoned` sigue el reverso (general, interpolado en los vértices finos); prueba
+    `Novedades.test_dos_caras` (cerrada, mismo grosor y volumen ±3 %).
 
 - **Zonas con Poisson sin subir la profundidad** (*HECHO el 21-11-2026, 0.26.0*). Medido en el terreno de 35 × 15 m
   del usuario (malla de 19 M triángulos, 60 zonas, 30 % de la nube): subir Poisson de 11 a 12 por las zonas daba una

@@ -22,7 +22,17 @@ hidden += ['proceso', 'decimar', 'recon3d', 'objeto3d', 'bloque3d', 'entrada', '
            'desviacion', 'registro', 'corte', 'superficie', 'unir', 'revolucion', 'comparar', 'interior', 'ejemplos', 'esquina',
            'laspy', 'lazrs', 'pye57', 'actualizar']
 common_excludes = ['tkinter', 'IPython', 'jupyter', 'notebook', 'PyQt6', 'PySide2', 'PySide6', 'torch',
-                   'tensorflow', 'pandas', 'sklearn', 'pkg_resources']
+                   'tensorflow', 'pkg_resources']
+try:                                    # Open3D 0.18 (la de Mac Intel) carga scikit-learn y pandas al importarse
+    from importlib.metadata import version as _ver, PackageNotFoundError
+    try:
+        _o3d = _ver('open3d')
+    except PackageNotFoundError:
+        _o3d = _ver('open3d-cpu')
+    if tuple(int(x) for x in _o3d.split('.')[:2]) >= (0, 19):
+        common_excludes += ['pandas', 'sklearn']
+except Exception:                       # noqa: BLE001
+    common_excludes += ['pandas', 'sklearn']
 
 # ---- consola: sin PyQt5 ni nada que lo cargue
 con_a = Analysis(['consola.py'], pathex=['.'], datas=datas, binaries=binaries, hiddenimports=hidden,

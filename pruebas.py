@@ -1040,6 +1040,20 @@ class Novedades(unittest.TestCase):
         r = relief.reconstruct(xyz, prm, None, quiet)
         self.assertEqual(r.bad_edges, 0)
         self.assertAlmostEqual(float(np.ptp(r.verts[:, 2])), 1.5 + 2.0 + 1.0, delta=0.5)
+        # con una zona de detalle en la cara (pincel sobre el círculo): la rejilla fina cosida arriba y el reverso
+        # abajo, cerrada y del mismo grueso (hasta la 0.26 la zona se ignoraba en las piezas de dos caras)
+        from dataclasses import replace
+        logs = []
+        q = replace(prm, res=1.0, detail=[{'brush': [[25.0, 25.0, 1.5]], 'r': 12.0}], detail_res=0.25)
+        q._main_path = pa
+        rz = relief.reconstruct(xyz, q, None, logs.append)
+        r1 = relief.reconstruct(xyz, replace(q, detail=[]), None, quiet)
+        self.assertEqual(rz.bad_edges, 0)
+        self.assertFalse(any('no lleva zonas' in ln for ln in logs))
+        self.assertAlmostEqual(float(np.ptp(rz.verts[:, 2])), float(np.ptp(r1.verts[:, 2])), delta=0.3)
+        self.assertAlmostEqual(float(rz.verts[:, 2].min()), float(r1.verts[:, 2].min()), delta=0.3)  # el reverso
+        self.assertGreater(len(rz.tris), 1.5 * len(r1.tris))
+        self.assertAlmostEqual(rz.volume, r1.volume, delta=0.03 * r1.volume)
 
 
 

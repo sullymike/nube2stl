@@ -1831,9 +1831,6 @@ def _boost(h, hb, mask, res, prm, log=lambda s: None):
 def _reconstruct_25d(hm, prm, log, back=None):
     grid, mask, cgrid, res, ang = hm.grid, hm.mask, hm.cgrid, hm.res, hm.ang
     Z = getattr(hm, 'zone', None)             # zonas de detalle: rejilla fina aparte, en su caja
-    if Z is not None and back is not None:
-        log('AVISO: una pieza de dos caras no lleva zonas de detalle: se hace con la rejilla general')
-        Z = None
     zh = zm = None
     if Z is not None:
         zh, zm = Z['grid'], Z['mask'].copy()
@@ -1902,7 +1899,8 @@ def _reconstruct_25d(hm, prm, log, back=None):
     if zh is not None:
         F_ = F if prm.frame > 0 else 0
         zone = dict(Z, J0=Z['J0'] + F_, J1=Z['J1'] + F_, I0=Z['I0'] + F_, I1=Z['I1'] + F_, h=zh * s, mask=zm)
-        verts, tris, vcol = _mesh_zoned(hf, mask, cellmm, prm.base, cgrid, zone)
+        verts, tris, vcol = _mesh_zoned(hf, mask, cellmm, prm.base, cgrid, zone,
+                                        hb=None if hb is None else hb * s)
         kz = Z['k']
         if hf.size * kz * kz <= 16_000_000:           # para la vista sombreada: la general ampliada y la fina dentro
             vg = ndimage.zoom(np.where(mask, hf, 0.0), kz, order=1, mode='nearest', grid_mode=True)
@@ -2781,12 +2779,13 @@ def _vertex_avg(h, mask):
     return np.where(n > 0, np.nan_to_num(st).sum(0) / np.maximum(n, 1), np.nan)
 
 
-def _mesh_zoned(h, mask, cell, base, cgrid, zone):
+def _mesh_zoned(h, mask, cell, base, cgrid, zone, hb=None):
     """Sólido cerrado como _mesh, con una caja de celdas finas (zone: J0, J1, I0, I1 en celdas generales, k, h y
     mask finos, cgrid) cosida a las generales. Los vértices van en la retícula fina (las esquinas generales son las
     de índice múltiplo de k). Las celdas generales que lindan con la caja se triangulan en abanico desde su centro,
     pasando por los vértices finos de ese lado: así no quedan vértices en T y la malla queda cerrada. Paredes y
-    base salen de las aristas de borde de la cara de arriba."""
+    base salen de las aristas de borde de la cara de arriba. Con hb (pieza de dos caras), la de abajo es el reverso
+    (z = −hb, con la rejilla general: las zonas son de la cara), interpolado en los vértices finos."""
     nv, nu = h.shape
     k, J0, J1, I0, I1 = zone['k'], zone['J0'], zone['J1'], zone['I0'], zone['I1']
     zh, zm = zone['h'], zone['mask']
@@ -2848,7 +2847,12 @@ def _mesh_zoned(h, mask, cell, base, cgrid, zone):
     p0, p1 = border[:, 0], border[:, 1]
     walls = [np.stack([p1, p0, p0 + nvt], 1), np.stack([p1, p0 + nvt, p1 + nvt], 1)]
     all_t = np.concatenate([tris, tris[:, ::-1] + nvt] + walls)
-    verts = np.concatenate([np.stack([X, Y, Zv], 1), np.stack([X, Y, np.zeros(nvt)], 1)])
+    Zb = np.zeros(nvt)
+    if hb is not None:                                    # reverso: la general, interpolada en la retícula fina
+        vb = np.nan_to_num(_vertex_avg(hb, mask))
+        Zb = -ndimage.map_coordinates(vb, [vr / k, vc / k], order=1, mode='nearest')
+        Zb[is_c] = -hb.ravel()[cidx[is_c]]
+    verts = np.concatenate([np.stack([X, Y, Zv], 1), np.stack([X, Y, Zb], 1)])
     vcol = None
     if cgrid is not None:
         def vcolor(cg, m):

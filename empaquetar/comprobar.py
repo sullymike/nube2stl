@@ -26,6 +26,18 @@ def cloud(path, n=80_000):
         f.write(P.tobytes())
 
 
+def sphere(path, n=60_000):
+    """Una esfera de 30 mm de radio con bultos de 1 mm: un objeto cerrado para el modo objeto (Poisson)."""
+    rng = np.random.default_rng(1)
+    u, th = rng.uniform(0, 2 * np.pi, n), np.arccos(rng.uniform(-1, 1, n))
+    r = 30 + np.sin(8 * u) * np.sin(8 * th)
+    P = np.c_[r * np.sin(th) * np.cos(u), r * np.sin(th) * np.sin(u), r * np.cos(th)].astype('<f4')
+    with open(path, 'wb') as f:
+        f.write((f'ply\nformat binary_little_endian 1.0\ncomment nube2stl unidades: mm\nelement vertex {n}\n'
+                 'property float x\nproperty float y\nproperty float z\nend_header\n').encode())
+        f.write(P.tobytes())
+
+
 def run(args, timeout=900, env=None):
     t = time.time()
     p = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout,
@@ -50,14 +62,15 @@ def main(folder, work=None):
             raise SystemExit(f'FALLO: no está {f}')
     work = work or tempfile.mkdtemp(prefix='nube2stl_comprobar_')
     os.makedirs(work, exist_ok=True)
-    src = os.path.join(work, 'losa.ply')
+    src, ball = os.path.join(work, 'losa.ply'), os.path.join(work, 'esfera.ply')
     cloud(src)
+    sphere(ball)
     out = run([con, '--version'])
     if 'nube2stl' not in out:
         raise SystemExit('FALLO: --version no dice la versión')
-    for mode, extra in (('alturas', []), ('objeto', ['--poisson_depth', '8'])):
+    for mode, cloud_, extra in (('alturas', src, []), ('objeto', ball, ['--poisson_depth', '8', '--cut', '0'])):
         stl = os.path.join(work, f'{mode}.stl')
-        run([con, '--cli', src, stl, '--mode', mode, '--target_len', '100', '--units', 'mm'] + extra)
+        run([con, '--cli', cloud_, stl, '--mode', mode, '--target_len', '100', '--units', 'mm'] + extra)
         size = os.path.getsize(stl) if os.path.exists(stl) else 0
         if size < 10_000:
             raise SystemExit(f'FALLO: {mode}: el STL no se ha escrito ({size} bytes)')
