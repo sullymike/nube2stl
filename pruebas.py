@@ -560,6 +560,31 @@ class Modos3D(unittest.TestCase):
         r = self.run_mode('3d')
         self.assertLess(desviacion.stats(r)['p50'], 0.15)
 
+    def test_3d_zona_baja_sin_cupula(self):
+        """Losa con una zona baja junto al borde, de menos del 5 % de la cara (como el extremo de un mural de Dot3D).
+        El mapa de alturas aplana su 5 % más bajo (floor_pct); el modo 3D quitaba los puntos que quedaban debajo, la
+        zona se quedaba sin frente y Poisson la cerraba con una cúpula (17 mm sobre una pared de 3 mm). Ahora esas
+        celdas llevan un frente sintético a la altura del mapa: la malla no pasa del llano. Y cerrada: con la trasera
+        sintética de 1 punto cada 3 celdas, Poisson hacía aquí un globo bajo ella que salía como una falda abierta."""
+        rng = np.random.default_rng(3)
+        n = 200_000
+        x, y = rng.uniform(0, 300, n), rng.uniform(0, 200, n)
+        low = (x < 25) & (y > 20) & (y < 110)                   # 3,75 % de la cara, 5 mm más baja, en el borde
+        z = np.where(low, -5.0, 0.0) + 15 / (1 + np.exp(-(x - 150) / 8)) + rng.normal(0, 0.2, n)
+        prm = relief.Params(mode='3d', view='arriba', target_len=300, units='mm', clean=False, poisson_depth=9)
+        r = relief.reconstruct(np.c_[x, y, z], prm, None, quiet)
+        self.assertEqual(r.bad_edges, 0)
+        V = r.verts
+        T = np.asarray(r.xform)                         # nube -> pieza: dónde quedan la franja y el llano
+
+        def zone(x0, x1):
+            q = np.c_[[x0, x1, x0, x1], [25, 25, 105, 105], [0, 0, 0, 0]] @ T[:3, :3].T + T[:3, 3]
+            lo, hi = q[:, :2].min(0), q[:, :2].max(0)
+            return (V[:, 0] > lo[0]) & (V[:, 0] < hi[0]) & (V[:, 1] > lo[1]) & (V[:, 1] < hi[1])
+        band, flat = zone(3, 22), zone(80, 140)
+        self.assertGreater(band.sum(), 20)
+        self.assertLess(float(V[band, 2].max()), float(V[flat, 2].max()) + 0.5)   # sin cúpula: no sube del llano
+
     def test_bloque(self):
         import desviacion
         r = self.run_mode('bloque')

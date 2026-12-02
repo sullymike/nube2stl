@@ -16,6 +16,12 @@ HISTORY = [
         'capas dobles: la pared medía 0,88 mm de grueso en vez de 0,40), normales hacia la cámara y la escena '
         'derecha (la vertical de Dot3D como Z); unidades en mm sin preguntar. Sin huecos que no tenga el escaneo: '
         'los puntos de poca confianza y los de zonas con datos salteados se conservan',
+        'Socavados (método 3D, Poisson): ya no sale un bulto inventado en la zona más baja de la cara. El mapa de '
+        'alturas aplana su 5 % más bajo y el modo 3D quitaba los puntos que quedaban por debajo; si esa zona era '
+        'ancha, se quedaba sin frente y Poisson la cerraba con una cúpula (17 mm sobre una pared de 3 mm en un '
+        'mural). Ahora lleva el frente aplanado, como en el mapa de alturas',
+        'Socavados: la trasera sintética, más densa (1 punto cada 2 celdas): con 1 cada 3, Poisson podía hacer un '
+        'globo bajo la pieza que salía como una falda abierta junto a la base',
     ]),
     ('0.27.0', 'diciembre 2026', [
         'Ejecutables e instaladores para Windows, Linux y macOS, sin instalar Python: instalador .exe y .zip portátil '

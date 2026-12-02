@@ -562,6 +562,16 @@ conversor no hacía:
   dato. Celdas de 10 mm vacías dentro de la pared, de frente: script 64, antes 147, ahora 64; espesor p90 1,07 mm.
   La prueba tiene una mancha de baja confianza y una zona con un 25 % de píxeles sin dato (falla con cada regla
   antigua).
+- **Bulto en la pieza con socavados (método 3D)**, visto por el usuario el 02-12-2026 a la izquierda del saliente
+  del mural: una cúpula de 17 mm sobre una pared de 3 mm, en la franja más baja de la cara. No era del lector:
+  `recon3d` quitaba los puntos por debajo de `floor − 0,5·res`, y `floor` es el recorte `floor_pct` (5 %) del mapa
+  de alturas; en esa franja (≈ 3 % de la cara, 4 mm más baja) se iban 40.437 de 49.188 puntos y Poisson cerraba el
+  agujero con una cúpula. Ahora las celdas que pierden más de la mitad de sus puntos llevan un frente sintético a
+  la altura del mapa (aplanado, como en el mapa de alturas). Subir los puntos al fondo en vez de quitarlos también
+  quitaba la cúpula, pero amontonaba los de muy atrás. De paso: la trasera sintética pasa de 1 punto cada 3 celdas
+  a 1 cada 2, porque con 3 Poisson hacía en la losa de la prueba un globo bajo la pieza hasta el borde de su caja
+  (x = −15 mm, el 10 % de margen) que quedaba como una falda abierta; en el mural, +50 MB y unos segundos.
+  Prueba `Modos3D.test_3d_zona_baja_sin_cupula` (con el código antiguo, cúpula de 13,5 mm).
 
 ---
 
