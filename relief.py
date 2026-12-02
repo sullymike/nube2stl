@@ -216,7 +216,7 @@ def preview_params(prm, stats):
         p.detail_res = (prm.detail_res if prm.detail_res > 0 else pl['res_scan']) * PREVIEW_FACTOR
     p.poisson_depth = 0
     p.simplify = 100.0
-    p.wall, p.label = 0.0, ''
+    p.wall, p.label, p.label_scale = 0.0, '', False
     return p
 
 
@@ -238,6 +238,19 @@ def scale_txt(s):
     if abs(s - 1) < 1e-9:
         return '1:1'
     return f'1:{1 / s:.3g}' if s < 1 else f'{s:.3g}:1'
+
+
+def label_text(prm):
+    """Texto del rótulo de la base ('|' parte líneas): el que se escribe y, si se ha fijado la escala (Escala 1:N)
+    y la pieza es para imprimir, una línea más abajo con «Escala 1:N» (solo ella si no hay texto). No se repite si
+    el texto ya la lleva."""
+    text = (getattr(prm, 'label', '') or '').strip()
+    ratio = getattr(prm, 'ratio', 0) or 0
+    if ratio > 0 and not is_real(prm) and getattr(prm, 'label_scale', True):
+        esc = scale_txt(1.0 / ratio)
+        if esc not in text.replace(' ', ''):
+            text = f'{text}|Escala {esc}' if text else f'Escala {esc}'
+    return text
 
 
 # simplificación a tamaño real: error admisible = esta fracción del detalle (celda), según el uso
@@ -352,6 +365,7 @@ class Params:
     drain: float = 0.0             # diámetro de los agujeros de drenaje (mm; 0 = sin agujeros; solo si es hueca)
     label: str = ''                # rótulo grabado en la base ('|' parte líneas)
     label_size: float = 0.0        # altura de las letras del rótulo (mm; 0 = automática)
+    label_scale: bool = True       # con la escala fijada (ratio) y para imprimir: «Escala 1:N» debajo del rótulo
     # impresora (mm)
     nozzle: float = 0.4            # diámetro de la boquilla
     layer: float = 0.2             # altura de capa
@@ -1288,7 +1302,7 @@ class OrientPreview:
 
     # parámetros que no cambian el mapa de alturas (se aplican después, en _piece_view: no hace falta rehacerlo)
     AFTER_GRID = ('z_scale', 'negative', 'boost', 'boost_lo', 'boost_hi', 'boost_size', 'shape', 'frame', 'base',
-                  'simplify', 'wall', 'drain', 'label', 'label_size', 'label_depth', 'reverse', 'quality')
+                  'simplify', 'wall', 'drain', 'label', 'label_size', 'label_scale', 'label_depth', 'reverse', 'quality')
 
     def compute_detail(self, prm, log=lambda s: None):
         """Vista previa con el detalle de la pieza, sin generar nada: el mapa de alturas de verdad (heightmap() con
@@ -1698,9 +1712,9 @@ def reconstruct(p, prm: Params, rgb=None, log=lambda s: None, normals=None, mesh
         r.dev = desviacion.compute(r, p, log)
     except Exception as e:                      # el mapa es informativo: nunca debe impedir tener la pieza
         log(f'(no se pudo calcular el mapa de desviación: {e})')
-    if (prm.wall > 0 or prm.label.strip()) and r.open_edges:
+    if (prm.wall > 0 or label_text(prm)) and r.open_edges:
         log('AVISO: una superficie abierta no puede ser hueca ni llevar letrero; se ignoran')
-    elif prm.wall > 0 or prm.label.strip():
+    elif prm.wall > 0 or label_text(prm):
         import acabado
         r0 = r
         r = acabado.apply(r, prm, log)

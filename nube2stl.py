@@ -332,6 +332,9 @@ SPEC = [
          'base por debajo. Usa | para partir líneas. Vacío = sin rótulo.'),
         ('label_size', 'Altura del texto', 'f', dict(lo=0, hi=50, step=0.5, dec=1, suf='mm', special='automática'),
          'Altura de las letras del rótulo (mm). Automática: la mayor que quepa en la base, hasta 8 mm.'),
+        ('label_scale', 'Escala en el rótulo', 'b', {},
+         'Si fijas la escala (Tamaño › Escala 1:N) para imprimir, el rótulo de la base lleva debajo «Escala 1:N»\n'
+         '(o solo eso, si no escribes rótulo). No se repite si ya la pones tú en el texto.'),
     ]),
     ('Impresora', [
         ('nozzle', 'Boquilla', 'f', dict(lo=0.02, hi=2, step=0.05, dec=2, suf='mm'),

@@ -403,6 +403,25 @@ class Acabado(unittest.TestCase):
         self.assertLess(out.volume, r.volume)
         self.assertGreater(out.volume, r.volume * 0.97)
 
+    def test_escala_en_el_rotulo(self):
+        """Con la escala fijada (Escala 1:N) y para imprimir, el rótulo lleva debajo «Escala 1:N»; solo eso si no hay
+        texto, sin repetirla si ya está y nada en una copia sin impresora, sin escala fijada o con la casilla quitada."""
+        import acabado
+        P = relief.Params
+        self.assertEqual(relief.label_text(P(ratio=10)), 'Escala 1:10')
+        self.assertEqual(relief.label_text(P(ratio=10, label='MUSEO|nº 12')), 'MUSEO|nº 12|Escala 1:10')
+        self.assertEqual(relief.label_text(P(ratio=10, label='Réplica 1:10')), 'Réplica 1:10')
+        self.assertEqual(relief.label_text(P(ratio=0.5, label='A')), 'A|Escala 2:1')
+        self.assertEqual(relief.label_text(P(ratio=7.5)), 'Escala 1:7.5')
+        self.assertEqual(relief.label_text(P(label='A')), 'A')                       # según el lado mayor
+        self.assertEqual(relief.label_text(P(ratio=10, target='real')), '')          # copia sin impresora
+        self.assertEqual(relief.label_text(P(ratio=10, label_scale=False)), '')
+        msgs = []
+        r = box_result(60, 40, 10)
+        out = acabado.apply(r, P(ratio=10), msgs.append)            # sin texto: se graba solo la escala
+        self.assertLess(out.volume, r.volume)
+        self.assertTrue(any('«Escala 1:10»' in m for m in msgs), msgs)
+
     def test_pieza_fina_queda_maciza(self):
         import acabado
         r = box_result(40, 30, 4)

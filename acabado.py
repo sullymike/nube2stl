@@ -7,7 +7,8 @@ grabado en la base. Se aplican en el proceso de reconstrucción (necesitan PyMes
 - Drenaje (Params.drain): dos agujeros verticales desde la base hasta el suelo del hueco, en las zonas más anchas
   de ese suelo y lo más separados posible (resina: uno vacía el líquido y el otro deja entrar el aire).
 - Rótulo (Params.label): texto grabado en la cara de apoyo (z = 0), en espejo para que se lea mirando la base por
-  debajo, en la zona más amplia de la base y sin pisar los agujeros.
+  debajo, en la zona más amplia de la base y sin pisar los agujeros. Con la escala fijada (Escala 1:N) e
+  imprimiendo, lleva debajo «Escala 1:N» (Params.label_scale; relief.label_text).
 Los agujeros y el rótulo son diferencias booleanas (PyMeshLab / libigl), que dan una malla cerrada.
 """
 import numpy as np
@@ -220,7 +221,7 @@ def place_label(foot, lo, g, text, size, avoid, log):
 # ------------------------------------------------------------------ todo junto
 def apply(r, prm, log=lambda s: None):
     """Aplica hueco, drenaje y rótulo a un Result (en mm de la pieza)."""
-    wall, drain, text = getattr(prm, 'wall', 0), getattr(prm, 'drain', 0), getattr(prm, 'label', '').strip()
+    wall, drain, text = getattr(prm, 'wall', 0), getattr(prm, 'drain', 0), relief.label_text(prm)
     if wall <= 0 and not text:
         return r
     import pymeshlab

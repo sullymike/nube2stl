@@ -22,6 +22,8 @@ HISTORY = [
         'mural). Ahora lleva el frente aplanado, como en el mapa de alturas',
         'Socavados: la trasera sintética, más densa (1 punto cada 2 celdas): con 1 cada 3, Poisson podía hacer un '
         'globo bajo la pieza que salía como una falda abierta junto a la base',
+        'Escala en el rótulo: si se fija la escala (Escala 1:N) para imprimir, el rótulo de la base lleva debajo '
+        '«Escala 1:N» (o solo eso, sin otro texto). Casilla «Escala en el rótulo», en Acabados',
     ]),
     ('0.27.0', 'diciembre 2026', [
         'Ejecutables e instaladores para Windows, Linux y macOS, sin instalar Python: instalador .exe y .zip portátil '

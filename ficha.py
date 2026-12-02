@@ -203,8 +203,8 @@ def make_pdf(path, r, prm, source=None, log_text='', label_fn=None):
                   else 'sin simplificar')]
         if prm.wall > 0:
             piece.append(('Hueca', f'pared {prm.wall:g} mm' + (f', drenaje {prm.drain:g} mm' if prm.drain else '')))
-        if prm.label.strip():
-            piece.append(('Rótulo', prm.label.replace('|', ' / ')))
+        if relief.label_text(prm):
+            piece.append(('Rótulo', relief.label_text(prm).replace('|', ' / ')))
         import desviacion
         dst = desviacion.stats(r)
         if dst:
