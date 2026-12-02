@@ -179,10 +179,12 @@ class Formatos(unittest.TestCase):
 
     def test_dot3d(self):
         """Escaneo de Dot3D (.dp): una pared a 1,5 m con un bulto de 40 mm, vista desde dos cámaras a 300 mm una de
-        otra, con un hueco al fondo (2,5 m) y una mancha de baja confianza con ruido. Los puntos caen en la pared, la
-        escena queda con la Z hacia arriba, las normales miran a las cámaras y no quedan ni los píxeles «volantes»
-        del borde del hueco ni la mancha ruidosa."""
+        otra, con un hueco al fondo (2,5 m), una mancha de baja confianza que solo ve la primera y una zona con
+        píxeles sin dato salteados. Los puntos caen en la pared, la escena queda con la Z hacia arriba, las normales
+        miran a las cámaras, no quedan los píxeles «volantes» del borde del hueco y ni la mancha ni la zona salteada
+        dejan huecos (en el escaneo real, quitarlas dejaba manchas de 5–10 cm en la pared)."""
         import dot3d
+        from scipy.spatial import cKDTree
         w, h = 160, 120
         K = (0.8 * w, 0.8 * w, w / 2 - 0.5, h / 2 - 0.5)
 
@@ -200,11 +202,15 @@ class Formatos(unittest.TestCase):
             edge = hole & ~np.roll(hole, 1, 1)
             z[edge] = 2000                                 # «volantes»: a medio camino en el borde
             conf = np.full((h // 2, w // 2), 200, np.uint8)
-            conf[10:20, 10:20] = 5
-            z[20:40, 20:40] += rng.normal(0, 60, (20, 20))  # la mancha de baja confianza, con ruido
+            conf[10:20, 5:12] = 5                          # mancha de baja confianza (u < 25: solo la ve esta cámara)
+            salt = np.zeros((h, w), bool)
+            salt[70:100, 60:110] = rng.random((30, 50)) < 0.25   # un 25 % de píxeles sin dato, salteados
+            z[salt] = 0
             col = np.dstack([np.full((h // 2, w // 2), c, np.uint8) for c in (200, 120, 40)])
             return dict(R=np.eye(3), t=np.array([-tx, 0.0, 0.0]), depth=np.round(z), conf=conf, color=col)
 
+        rng = np.random.default_rng(0)
+        f0 = render(0.0, rng)
         rng = np.random.default_rng(0)
         A = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])     # escena: X = x, Y = z (delante), Z = −y (arriba)
         p = os.path.join(TMP, 'escaneo.dp')
@@ -222,6 +228,17 @@ class Formatos(unittest.TestCase):
         self.assertLess(nrm[flat, 1].mean(), -0.99)       # hacia las cámaras (que miran hacia +Y)
         self.assertGreater(np.ptp(xyz[wall, 0]), 900)     # las dos cámaras juntas: 300 mm más de pared
         np.testing.assert_array_equal(rgb[0], [200, 120, 40])
+        # sin huecos: cada píxel de la mancha y de la zona salteada (primera cámara) tiene un punto a menos de 1,5
+        # vóxeles (un vóxel mide lo que un píxel a 1,5 m; quitándolas, el hueco era de 4 a 7 vóxeles)
+        tree = cKDTree(xyz)
+        vox = 1500 / K[0]
+        for rows, cols in ((slice(20, 40), slice(10, 24)), (slice(70, 100), slice(60, 110))):
+            v, u = np.mgrid[rows, cols]
+            z = f0['depth'][rows, cols]
+            ok = z > 0
+            pc = np.c_[(u[ok] - K[2]) / K[0] * z[ok], (v[ok] - K[3]) / K[1] * z[ok], z[ok]]
+            d, _ = tree.query(pc @ A.T)                   # a la escena
+            self.assertLess(d.max(), 1.5 * vox, (rows, cols))
         # el bulto, arriba de la pared: con la escena, la Z del fichero es la vertical
         S = dot3d.parse(p)
         self.assertEqual(len(S['frames']), 2)

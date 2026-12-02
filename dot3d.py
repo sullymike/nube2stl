@@ -15,9 +15,10 @@ El formato no está documentado; esto es lo que se ha deducido de un escaneo de 
 
 Cada píxel de profundidad se pasa a un punto 3D (cámara estenopeica, sin la distorsión), con su color y una normal
 calculada en la propia imagen de profundidad (hacia la cámara). Se quitan los píxeles de los saltos de profundidad
-(«volantes», a medio camino entre el objeto y el fondo) y los de muy baja confianza. Los fotogramas se juntan por
-vóxeles (media de posición, color y normal) del tamaño de un píxel a la distancia típica, para no repetir la misma
-superficie 10 o 20 veces.
+(«volantes», a medio camino entre el objeto y el fondo). Los fotogramas se juntan por vóxeles del tamaño de un píxel
+a la distancia típica, para no repetir la misma superficie 10 o 20 veces: media de posición, color y normal, pesada
+con la confianza (los puntos de poca confianza no se quitan, porque van por zonas y dejarían huecos, pero donde hay
+otros mejores apenas cuentan).
 """
 import io
 import struct
@@ -27,8 +28,11 @@ import numpy as np
 MAGIC = b'DP_BINARY_DATA__'
 PNG = b'\x89PNG\r\n\x1a\n'
 FRAME_MARK = struct.pack('<i', 1000)
-MIN_CONF = 30              # confianza mínima (1–255): por debajo, el ruido se multiplica (p90 de 1 a 3–9 mm)
+MIN_CONF = 0               # confianza mínima (1–255) para usar un píxel. Quitar los de menos de 30 (donde el ruido se
+                           # multiplica) dejaba huecos de 5–10 cm en la pared: la confianza baja va por zonas enteras
+CONF_POWER = 2             # peso de cada punto en la media de su vóxel: (confianza / 255) ** CONF_POWER
 JUMP = 0.02                # salto de profundidad con un vecino, relativo a la distancia, que marca un borde
+MAX_MISSING = 3            # vecinos sin dato (de 4) a partir de los que se quita un píxel
 CHUNK_FRAMES = 8           # fotogramas que se juntan de una vez (memoria acotada)
 
 
@@ -126,7 +130,7 @@ def _undistort(x, y, k):
 
 
 def frame_points(d, fr, min_conf=None, jump=None):
-    """Puntos de un fotograma en el mundo (mm) -> (P float64, color uint8, normal float32)."""
+    """Puntos de un fotograma en el mundo (mm) -> (P float64, color uint8, normal float32, peso float64)."""
     min_conf = MIN_CONF if min_conf is None else min_conf
     jump = JUMP if jump is None else jump
     z = _img(d, fr['depth']).astype(np.float64)
@@ -139,18 +143,32 @@ def frame_points(d, fr, min_conf=None, jump=None):
     x, y = _undistort((u - cx) / fx, (v - cy) / fy, fr['dist'])
     pc = np.stack([x * z, y * z, z], -1)                  # (h, w, 3) en la cámara
     ok = z > 0
-    # bordes: salto grande con algún vecino (o vecino sin dato): son los píxeles «volantes»
+    # bordes: salto grande con algún vecino válido (los píxeles «volantes»), o casi aislados (MAX_MISSING de los 4
+    # vecinos sin dato). Quitar todo píxel junto a uno sin dato vaciaba las zonas con datos salteados
     zp = np.pad(z, 1)
     edge = np.zeros_like(ok)
+    missing = np.zeros(z.shape, np.int8)
     for dv, du in ((0, 1), (1, 0), (2, 1), (1, 2)):
         nb = zp[dv:dv + h, du:du + w]
-        edge |= (nb <= 0) | (np.abs(nb - z) > jump * z)
+        missing += nb <= 0
+        edge |= (nb > 0) & (np.abs(nb - z) > jump * z)
+    edge |= missing >= MAX_MISSING
     cs = conf[np.minimum((v * sy).astype(int), conf.shape[0] - 1), np.minimum((u * sx).astype(int), conf.shape[1] - 1)]
     keep = ok & ~edge & (cs >= min_conf)
-    # normal: producto de las diferencias centrales en la imagen, hacia la cámara
-    pp = np.pad(pc, ((1, 1), (1, 1), (0, 0)), mode='edge')
-    du_ = pp[1:-1, 2:] - pp[1:-1, :-2]
-    dv_ = pp[2:, 1:-1] - pp[:-2, 1:-1]
+    # normal: producto de las diferencias en la imagen (centrales, o de un lado si al otro no hay dato, o un salto),
+    # hacia la cámara. Sin ningún vecino bueno en una dirección no hay normal: el píxel se quita
+    good = ok & ~edge
+    gp = np.pad(good, 1)
+    pp = np.pad(pc, ((1, 1), (1, 1), (0, 0)))
+
+    def diff(a, b, ga, gb):                           # a: el vecino de delante, b: el de detrás
+        both = (ga & gb)[..., None]
+        fwd, bwd = a - pc, pc - b
+        return np.where(both, (a - b) / 2, np.where(ga[..., None], fwd, bwd)), ga | gb
+
+    du_, oku = diff(pp[1:-1, 2:], pp[1:-1, :-2], gp[1:-1, 2:], gp[1:-1, :-2])
+    dv_, okv = diff(pp[2:, 1:-1], pp[:-2, 1:-1], gp[2:, 1:-1], gp[:-2, 1:-1])
+    keep &= oku & okv
     n = np.cross(du_, dv_)
     n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-12)
     flip = (n * pc).sum(-1) > 0
@@ -160,7 +178,8 @@ def frame_points(d, fr, min_conf=None, jump=None):
     P = (pc[vv, uu] - t) @ R                              # Rᵀ (p − t): la pose va del mundo a la cámara
     N = n[vv, uu] @ R
     C = col[np.minimum((vv * sy).astype(int), col.shape[0] - 1), np.minimum((uu * sx).astype(int), col.shape[1] - 1)]
-    return P, C, N.astype(np.float32)
+    W = (np.maximum(cs[vv, uu], 1) / 255.0) ** CONF_POWER
+    return P, C, N.astype(np.float32), W
 
 
 def default_voxel(frames, d):
@@ -171,16 +190,17 @@ def default_voxel(frames, d):
     return max(0.5, zm / float(frames[0]['K'][0]))
 
 
-def _fuse(P, C, N, voxel, origin):
-    """Suma por vóxel -> (claves, n, ΣP, ΣC, ΣN)."""
+def _fuse(P, C, N, W, voxel, origin):
+    """Suma por vóxel, pesada con la confianza -> (claves, Σw, Σw·P, Σw·C, Σw·N)."""
     key = np.floor((P - origin) / voxel).astype(np.int64)
     lin = (key[:, 0] << 42) + (key[:, 1] << 21) + key[:, 2]
-    k, inv, cnt = np.unique(lin, return_inverse=True, return_counts=True)
+    k, inv = np.unique(lin, return_inverse=True)
+    sw = np.bincount(inv, W, len(k))
     sp, sc, sn = np.zeros((len(k), 3)), np.zeros((len(k), 3)), np.zeros((len(k), 3))
     for s, x in ((sp, P), (sc, C), (sn, N)):
         for j in range(3):
-            s[:, j] = np.bincount(inv, x[:, j], len(k))
-    return k, cnt, sp, sc, sn
+            s[:, j] = np.bincount(inv, W * x[:, j], len(k))
+    return k, sw, sp, sc, sn
 
 
 def read(path, voxel=None, log=lambda s: None):
@@ -192,12 +212,13 @@ def read(path, voxel=None, log=lambda s: None):
     acc = None
     total = 0
     for i in range(0, len(frames), CHUNK_FRAMES):
-        Ps, Cs, Ns = zip(*(frame_points(d, fr) for fr in frames[i:i + CHUNK_FRAMES]))
+        Ps, Cs, Ns, Ws = zip(*(frame_points(d, fr) for fr in frames[i:i + CHUNK_FRAMES]))
         P, C, N = np.concatenate(Ps), np.concatenate(Cs).astype(np.float64), np.concatenate(Ns).astype(np.float64)
+        W = np.concatenate(Ws)
         total += len(P)
         if origin is None:
             origin = np.floor(P.min(0) / voxel) * voxel - 1e5 * voxel      # cabe en 21 bits por eje
-        part = _fuse(P, C, N, voxel, origin)
+        part = _fuse(P, C, N, W, voxel, origin)
         if acc is None:
             acc = part
         else:                                             # juntar con lo anterior, sumando en los vóxeles comunes

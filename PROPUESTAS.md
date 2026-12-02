@@ -550,6 +550,18 @@ conversor no hacía:
 - Prueba `Formatos.test_dot3d` con un .dp sintético (`pruebas.write_dp`): pared con bulto vista desde dos cámaras,
   hueco con volantes y mancha ruidosa de baja confianza (comprobado que falla sin cada filtro).
 - El bloque de 1,8 MB tras la miniatura sigue sin descifrar (no tiene matrices de rotación de doubles ni floats).
+- **Comparado con el PLY de `dp2ply.py`** (02-12-2026): espesor de la pared en bolas de 10 mm, mediana 0,88 →
+  0,46 mm; 8.344 puntos del script (0,9 %) a más de 10 mm de la nube nueva, volantes; ninguno al revés. Quitando
+  una mejora cada vez, con el mismo vóxel de 5 mm: **la que cuenta es la distorsión** (0,86 → 0,40 mm); bordes y
+  confianza no cambian el espesor. Al 0,5 % en el borde de la imagen, 9 mm a 1,8 m: de ahí las capas dobles.
+- **Huecos que el script no tenía** (visto por el usuario el 02-12-2026, junto a la acanaladura central): los
+  dejaban (1) el umbral de confianza 30, porque la confianza baja va por zonas enteras (al quitar el umbral vuelve
+  el 83 % y el espesor no cambia: p90 0,97 → 0,98), y (2) quitar todo píxel con un vecino sin dato, que vaciaba las
+  zonas con datos salteados. Ahora: confianza como peso (conf/255)² en la media del vóxel, sin umbral; se quita
+  un píxel con 3 o más de sus 4 vecinos sin dato (`MAX_MISSING`); normales con la diferencia del lado que tenga
+  dato. Celdas de 10 mm vacías dentro de la pared, de frente: script 64, antes 147, ahora 64; espesor p90 1,07 mm.
+  La prueba tiene una mancha de baja confianza y una zona con un 25 % de píxeles sin dato (falla con cada regla
+  antigua).
 
 ---
 

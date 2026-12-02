@@ -12,9 +12,10 @@ HISTORY = [
         'Formato nuevo: escaneos de Dot3D (.dp), abiertos directamente. Cada fotograma clave (imagen de profundidad, '
         'foto y posición de la cámara) se pasa a puntos con color y se juntan todos en cubos del tamaño de un píxel '
         '(unos 3 mm): de 17,5 millones de puntos sale una nube de 1,8 millones, en 15 s',
-        'Dot3D: sin los puntos «volantes» de los bordes ni los de baja confianza, con la distorsión de la lente '
-        'corregida, normales hacia la cámara y la escena derecha (la vertical de Dot3D como Z); unidades en mm sin '
-        'preguntar',
+        'Dot3D: sin los puntos «volantes» de los bordes, con la distorsión de la lente corregida (sin ella salían '
+        'capas dobles: la pared medía 0,88 mm de grueso en vez de 0,40), normales hacia la cámara y la escena '
+        'derecha (la vertical de Dot3D como Z); unidades en mm sin preguntar. Sin huecos que no tenga el escaneo: '
+        'los puntos de poca confianza y los de zonas con datos salteados se conservan',
     ]),
     ('0.27.0', 'diciembre 2026', [
         'Ejecutables e instaladores para Windows, Linux y macOS, sin instalar Python: instalador .exe y .zip portátil '

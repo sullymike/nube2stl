@@ -96,8 +96,9 @@ usan las pruebas automáticas.</p>
       escaneo: una imagen de profundidad, una foto y la posición de la cámara de cada uno. nube2stl pasa cada píxel de
       profundidad a un punto, con su color, lo coloca con la posición de su fotograma y junta todos en cubos del tamaño
       de un píxel a la distancia del escaneo (unos 3 mm a 1,8 m), con la media de los que caen en cada uno. Además:
-      quita los píxeles de los saltos de profundidad (puntos «volantes» entre el objeto y el fondo) y los de muy baja
-      confianza, corrige la distorsión de la lente, calcula las normales hacia la cámara (ayudan a Poisson y a
+      quita los píxeles de los saltos de profundidad (puntos «volantes» entre el objeto y el fondo) y los casi
+      aislados, da menos peso a los de poca confianza (sin quitarlos: van por zonas y dejarían huecos), corrige la
+      distorsión de la lente (sin corregirla, cada fotograma deforma la pared a su manera y salen capas dobles), calcula las normales hacia la cámara (ayudan a Poisson y a
       «Mirar desde») y pone la escena derecha, con la vertical de Dot3D (gravedad) como Z. Las unidades van en mm,
       sin preguntar. Un escaneo de 89 fotogramas (23 MB) se lee en unos 15 s. El formato no está documentado: está
       deducido de un escaneo de Dot3D 4.1.8, y otra versión podría no leerse (el programa lo dice).</li>
