@@ -77,6 +77,38 @@ def apart(test):
     return True
 
 
+def write_dp(path, frames, scene=None, size=(160, 120)):
+    """Escaneo de Dot3D (.dp) sintético, con la estructura que lee dot3d.py: firma, registros (número de fotogramas,
+    matriz de la escena, texto), miniatura PNG, un bloque sin descifrar y, por fotograma, cabecera (1000, pose
+    mundo → cámara en mm, intrínsecos, distorsión, resolución) y tres PNG: color y confianza (mitad de resolución) y
+    profundidad (16 bits, mm). frames: [dict(R, t, depth (h, w) mm, conf (h/2, w/2), color (h/2, w/2, 3))]."""
+    import io
+    import struct
+    from PIL import Image
+
+    def png(a, mode=None):
+        b = io.BytesIO()
+        Image.fromarray(a, mode).save(b, 'PNG')
+        return b.getvalue()
+
+    w, h = size
+    K = (0.8 * w, 0.8 * w, w / 2 - 0.5, h / 2 - 0.5)
+    text = b'==== Loaded Scene From File ====\nDot3D sintetico (pruebas.py)\n'
+    rec = struct.pack('<2I', 0, 4) + struct.pack('<I', len(frames))
+    if scene is not None:
+        rec += struct.pack('<2I', 4, 96) + struct.pack('<12d', *np.ravel(scene[0]), *scene[1])
+    rec += struct.pack('<2I', 9, len(text)) + text
+    out = [b'DP_BINARY_DATA__', rec, png(np.full((24, 32, 3), 90, np.uint8)), os.urandom(5000).replace(b'\x89', b'x')]
+    for fr in frames:
+        head = struct.pack('<2i', 1000, 0) + struct.pack('<9d', *np.ravel(fr['R'])) + struct.pack('<3d', *fr['t'])
+        head += struct.pack('<i', h) + struct.pack('<4f', *K) + struct.pack('<3f', 0, 0, 0) + struct.pack('<2i', w, h)
+        head += b'C:/calibracion.cal'.ljust(600 - len(head), b'\0')
+        out += [head, png(fr['color']), png(fr['depth'].astype(np.uint16)), png(fr['conf'])]
+    with open(path, 'wb') as f:
+        f.write(b''.join(out))
+    return K
+
+
 # ------------------------------------------------------------------ rápidas
 class Formatos(unittest.TestCase):
     """Cada formato de entrada se lee con los mismos puntos y colores."""
@@ -144,6 +176,64 @@ class Formatos(unittest.TestCase):
                           'colorGreen': self.C[:, 1], 'colorBlue': self.C[:, 2]})
         e.close()
         self.check(p, tol=2e-3)
+
+    def test_dot3d(self):
+        """Escaneo de Dot3D (.dp): una pared a 1,5 m con un bulto de 40 mm, vista desde dos cámaras a 300 mm una de
+        otra, con un hueco al fondo (2,5 m) y una mancha de baja confianza con ruido. Los puntos caen en la pared, la
+        escena queda con la Z hacia arriba, las normales miran a las cámaras y no quedan ni los píxeles «volantes»
+        del borde del hueco ni la mancha ruidosa."""
+        import dot3d
+        w, h = 160, 120
+        K = (0.8 * w, 0.8 * w, w / 2 - 0.5, h / 2 - 0.5)
+
+        def bump(x, y):                                    # mm, en el mundo (cámara del primer fotograma)
+            return 40 * np.clip(1 - ((x - 150) ** 2 + y ** 2) / 200 ** 2, 0, None)
+
+        def render(tx, rng):
+            v, u = np.mgrid[0:h, 0:w]
+            xn, yn = (u - K[2]) / K[0], (v - K[3]) / K[1]
+            z = np.full((h, w), 1500.0)
+            for _ in range(20):                            # rayo contra la pared con el bulto (punto fijo)
+                z = 1500 - bump(xn * z + tx, yn * z)
+            hole = xn * z + tx > 650                       # el hueco: allí se ve el fondo
+            z[hole] = 2500
+            edge = hole & ~np.roll(hole, 1, 1)
+            z[edge] = 2000                                 # «volantes»: a medio camino en el borde
+            conf = np.full((h // 2, w // 2), 200, np.uint8)
+            conf[10:20, 10:20] = 5
+            z[20:40, 20:40] += rng.normal(0, 60, (20, 20))  # la mancha de baja confianza, con ruido
+            col = np.dstack([np.full((h // 2, w // 2), c, np.uint8) for c in (200, 120, 40)])
+            return dict(R=np.eye(3), t=np.array([-tx, 0.0, 0.0]), depth=np.round(z), conf=conf, color=col)
+
+        rng = np.random.default_rng(0)
+        A = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])     # escena: X = x, Y = z (delante), Z = −y (arriba)
+        p = os.path.join(TMP, 'escaneo.dp')
+        write_dp(p, [render(0.0, rng), render(300.0, rng)], scene=(A.T, np.zeros(3)), size=(w, h))
+        xyz, rgb, nrm, info = entrada.load_points(p, relief.Params(clean=False))
+        self.assertEqual(info['units'], 'mm')
+        self.assertFalse(info['guessed'])
+        x, y = xyz[:, 0], -xyz[:, 2]                       # de vuelta a la cámara del primer fotograma
+        wall = xyz[:, 1] < 2000
+        self.assertGreater(wall.mean(), 0.6)
+        self.assertLess(np.abs(xyz[wall, 1] - (1500 - bump(x[wall], y[wall]))).max(), 3.0)   # en la pared
+        self.assertFalse(((xyz[:, 1] > 1600) & (xyz[:, 1] < 2400)).any())                  # sin volantes
+        self.assertLess(np.abs(xyz[~wall, 1] - 2500).max(), 2.0)                            # el fondo, bien
+        flat = wall & (bump(x, y) == 0)
+        self.assertLess(nrm[flat, 1].mean(), -0.99)       # hacia las cámaras (que miran hacia +Y)
+        self.assertGreater(np.ptp(xyz[wall, 0]), 900)     # las dos cámaras juntas: 300 mm más de pared
+        np.testing.assert_array_equal(rgb[0], [200, 120, 40])
+        # el bulto, arriba de la pared: con la escena, la Z del fichero es la vertical
+        S = dot3d.parse(p)
+        self.assertEqual(len(S['frames']), 2)
+        self.assertIn('sintetico', S['text'])
+        # juntar los fotogramas por tandas (memoria acotada) da lo mismo que todos a la vez
+        a = dot3d.read(p)
+        old, dot3d.CHUNK_FRAMES = dot3d.CHUNK_FRAMES, 1
+        try:
+            b = dot3d.read(p)
+        finally:
+            dot3d.CHUNK_FRAMES = old
+        np.testing.assert_allclose(np.sort(a['xyz'], 0), np.sort(b['xyz'], 0), atol=1e-6)
 
     def test_mallas(self):
         r = box_result()

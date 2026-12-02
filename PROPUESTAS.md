@@ -530,6 +530,29 @@ al publicar una versión.
 
 ---
 
+## I. Leer escaneos de Dot3D (.dp) — *HECHO el 02-12-2026, para la 0.28.0*
+
+Pedido: importar el formato `.dp` de Dot3D a partir del análisis y el conversor del usuario (`dp2ply.py` y
+«Conversión de un escaneo Dot3D (.dp) a nube de puntos PLY», en Nextcloud). Hecho en `dot3d.py`, con lo que el
+conversor no hacía:
+
+- La cabecera del fichero son registros (etiqueta, longitud, datos): 0 = número de fotogramas, 4 = **matriz de la
+  escena** (Rs, ts en mm), 9 = texto. Con p_escena = Rsᵀ (p − ts), como las poses, el mural queda vertical y del
+  suelo (Z = 65 mm) a 2,6 m: la Z es la vertical de Dot3D. Antes salía en ejes de cámara (Y hacia abajo).
+- **Las poses del fichero ya son buenas**: en los 823 pares de fotogramas que se solapan, la distancia mediana al
+  plano del otro es 0,45 mm (p90 0,50); un ICP secuencial punto a plano no la mejora. Las «capas duplicadas» de la
+  vista cenital eran los píxeles volantes de los bordes, que ahora se quitan (salto > 2 % con un vecino).
+- Confianza (1–255, mayor = mejor): por debajo de 30, el p90 de la rugosidad pasa de 0,9 mm a 3–9 mm, pero es el
+  0,2 % de los puntos; se quitan.
+- Distorsión radial (k1 0,079, k2 −0,332, k3 0,347): como mucho un 0,5 % en los bordes; se corrige igualmente.
+- Normales de la imagen de profundidad, hacia la cámara. Vóxel = un píxel a la distancia mediana (3,3 mm).
+- Mural de prueba: 1,81 M puntos en 15 s y 0,9 GB; en mapa de alturas a 200 mm, cerrado, 12,8 mm de relieve.
+- Prueba `Formatos.test_dot3d` con un .dp sintético (`pruebas.write_dp`): pared con bulto vista desde dos cámaras,
+  hueco con volantes y mancha ruidosa de baja confianza (comprobado que falla sin cada filtro).
+- El bloque de 1,8 MB tras la miniatura sigue sin descifrar (no tiene matrices de rotación de doubles ni floats).
+
+---
+
 ## Ideas para después (sin estudiar)
 
 - **Fallo visto y ARREGLADO el 17-11-2026 (0.23.0; venía de antes):** el bloque de ejemplo con «Resolución» manual

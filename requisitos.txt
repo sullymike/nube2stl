@@ -8,5 +8,6 @@ PyOpenGL>=3.1
 pymeshlab>=2023.12
 open3d>=0.18
 psutil>=5.9
+pillow>=9                   # imágenes: texturas de OBJ, escaneos de Dot3D (.dp)
 laspy[lazrs]>=2.4           # leer nubes LAS / LAZ (opcional)
 pye57>=0.4                  # leer nubes E57 (opcional)

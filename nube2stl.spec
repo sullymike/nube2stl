@@ -76,7 +76,7 @@ else:                                 # macOS: nube2stl.app con la ventana; la c
                              'CFBundleDocumentTypes': [{'CFBundleTypeName': 'Nube de puntos o malla',
                                                         'CFBundleTypeRole': 'Viewer',
                                                         'CFBundleTypeExtensions': ['ply', 'xyz', 'pts', 'las', 'laz',
-                                                                                   'e57', 'obj', 'stl']}]})
+                                                                                   'e57', 'dp', 'obj', 'stl']}]})
     # la consola dentro de la aplicación: nube2stl.app/Contents/Resources/consola/nube2stl-consola
     dst = os.path.join(DISTPATH, 'nube2stl.app', 'Contents', 'Resources', 'consola')
     shutil.rmtree(dst, ignore_errors=True)

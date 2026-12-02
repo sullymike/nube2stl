@@ -2,7 +2,8 @@
 
 Formatos:
 - PLY (nube o malla), XYZ / PTS / TXT / CSV / ASC (columnas de texto), LAS / LAZ (láser aéreo y terrestre,
-  necesita laspy; LAZ además lazrs), E57 (escáneres láser, necesita pye57), OBJ y STL (mallas).
+  necesita laspy; LAZ además lazrs), E57 (escáneres láser, necesita pye57), DP (escaneos de Dot3D, con sus
+  fotogramas de profundidad: dot3d.py), OBJ y STL (mallas).
 - De una malla (OBJ, STL o PLY con caras) se toman puntos repartidos por la superficie según el área, con la normal
   de cada triángulo (que el modo objeto usa como normales del fichero) y el color de los vértices o de la textura.
 
@@ -19,10 +20,10 @@ import numpy as np
 from scipy import ndimage
 
 UNITS = {'mm': 1.0, 'cm': 10.0, 'm': 1000.0, 'pulgadas': 25.4}
-EXTS = ('.ply', '.xyz', '.pts', '.txt', '.csv', '.asc', '.las', '.laz', '.e57', '.obj', '.stl')
-OPEN_FILTER = ('Nubes y mallas (*.ply *.xyz *.pts *.txt *.csv *.asc *.las *.laz *.e57 *.obj *.stl);;'
+EXTS = ('.ply', '.xyz', '.pts', '.txt', '.csv', '.asc', '.las', '.laz', '.e57', '.dp', '.obj', '.stl')
+OPEN_FILTER = ('Nubes y mallas (*.ply *.xyz *.pts *.txt *.csv *.asc *.las *.laz *.e57 *.dp *.obj *.stl);;'
                'PLY (*.ply);;Texto XYZ / PTS / CSV (*.xyz *.pts *.txt *.csv *.asc);;LAS / LAZ (*.las *.laz);;'
-               'E57 (*.e57);;Mallas OBJ / STL (*.obj *.stl);;Todos (*)')
+               'E57 (*.e57);;Dot3D (*.dp);;Mallas OBJ / STL (*.obj *.stl);;Todos (*)')
 MESH_MAX_POINTS = 8_000_000
 
 
@@ -473,7 +474,13 @@ def _e57(path):
     return dict(xyz=np.concatenate(P), rgb=rgb, nrm=None, big=True)
 
 
-READERS = {'.ply': _ply, '.stl': _stl, '.obj': _obj, '.las': _las, '.laz': _las, '.e57': _e57,
+def _dp(path, log=lambda s: None):
+    import dot3d
+    r = dot3d.read(path, log=log)
+    return dict(xyz=r['xyz'], rgb=r['rgb'], nrm=r['nrm'], units='mm')
+
+
+READERS = {'.ply': _ply, '.stl': _stl, '.obj': _obj, '.las': _las, '.laz': _las, '.e57': _e57, '.dp': _dp,
            '.xyz': _text, '.pts': _text, '.txt': _text, '.csv': _text, '.asc': _text}
 
 
@@ -482,8 +489,8 @@ def read_any(path, log=lambda s: None):
     ext = os.path.splitext(path)[1].lower()
     if ext not in READERS:
         raise ValueError(f'Formato no admitido: {ext or "(sin extensión)"}. Admitidos: {", ".join(EXTS)}')
-    d = READERS[ext](path)
-    read_any.units = None                     # unidades que trae escritas el fichero (nube unida guardada: mm)
+    d = READERS[ext](path, log) if ext == '.dp' else READERS[ext](path)
+    read_any.units = d.get('units')           # unidades que trae escritas el fichero (nube unida guardada, Dot3D: mm)
     if ext == '.ply':
         with open(path, 'rb') as f:
             head = f.read(4096).split(b'end_header')[0]

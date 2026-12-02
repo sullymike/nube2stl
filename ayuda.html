@@ -87,10 +87,20 @@ usan las pruebas automáticas.</p>
       entorno), se pueden quitar en el propio programa con <a href="#recorte">✂ Recortar</a> en la vista de la nube.</li>
   <li><b>Formato.</b> Se abren directamente nubes <b>PLY</b> (binario o ASCII), <b>XYZ / PTS / TXT / CSV / ASC</b>
       (columnas <code>x y z</code> y, si las hay, color e intensidad o normales; con o sin cabecera), <b>LAS / LAZ</b>
-      y <b>E57</b> (escáneres láser; varias estaciones se juntan), y mallas <b>OBJ</b>, <b>STL</b> o PLY con caras
+      y <b>E57</b> (escáneres láser; varias estaciones se juntan), escaneos de <b>Dot3D</b> (<code>.dp</code>; ver
+      abajo), y mallas <b>OBJ</b>, <b>STL</b> o PLY con caras
       (fotogrametría). De una malla se toman puntos repartidos por su superficie, con las normales de la malla (el modo
       objeto las aprovecha) y su color por vértice o de la textura. Las coordenadas georreferenciadas (números muy
       grandes) se trasladan al origen sin perder precisión. Otros formatos (PCD, RCP…): CloudCompare los guarda como PLY.</li>
+  <li id="dot3d"><b>Escaneos de Dot3D (.dp).</b> El fichero de Dot3D (DotProduct) guarda los fotogramas clave del
+      escaneo: una imagen de profundidad, una foto y la posición de la cámara de cada uno. nube2stl pasa cada píxel de
+      profundidad a un punto, con su color, lo coloca con la posición de su fotograma y junta todos en cubos del tamaño
+      de un píxel a la distancia del escaneo (unos 3 mm a 1,8 m), con la media de los que caen en cada uno. Además:
+      quita los píxeles de los saltos de profundidad (puntos «volantes» entre el objeto y el fondo) y los de muy baja
+      confianza, corrige la distorsión de la lente, calcula las normales hacia la cámara (ayudan a Poisson y a
+      «Mirar desde») y pone la escena derecha, con la vertical de Dot3D (gravedad) como Z. Las unidades van en mm,
+      sin preguntar. Un escaneo de 89 fotogramas (23 MB) se lee en unos 15 s. El formato no está documentado: está
+      deducido de un escaneo de Dot3D 4.1.8, y otra versión podría no leerse (el programa lo dice).</li>
   <li><b>Unidades.</b> Al abrirla, la nube se pasa a milímetros según <a href="#p-units">Unidades de la nube</a>
       (automático: si mide menos de 20 de lado se toma como metros). A partir de ahí todo está en mm. Las mallas de
       fotogrametría (OBJ…) suelen venir en metros aunque midan más de 20: si se toma como mm, la ficha del fichero
@@ -1512,7 +1522,7 @@ las pérdidas, de mayor a menor importancia:</p>
 <ul>
   <li><b>Reconstrucción 3D real (Poisson apantallado)</b>, con el <i>Método: 3d</i>. Conserva los socavados y da una pieza cerrada gracias
       a la trasera y las paredes sintéticas.</li>
-  <li><b>Lectura directa de LAS/LAZ, E57, XYZ/PTS/CSV, OBJ y STL</b>, unidades y escala 1:N, limpieza al abrir,
+  <li><b>Lectura directa de LAS/LAZ, E57, Dot3D (.dp), XYZ/PTS/CSV, OBJ y STL</b>, unidades y escala 1:N, limpieza al abrir,
       vista previa rápida, pieza hueca con drenaje, rótulo en la base, ficha PDF, lotes con resumen y pruebas automáticas.</li>
   <li><b>Mapa de desviación</b> respecto al escaneo, <b>vista de corte</b>, exportación a <b>3MF</b> y <b>registro de
       piezas</b> con número grabado en cada fichero.</li>

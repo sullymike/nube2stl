@@ -1,6 +1,6 @@
 """Versión, autoría e historial de cambios de nube2stl."""
 
-__version__ = '0.27.0'
+__version__ = '0.28.0'
 AUTHOR = 'Jorge Sánchez'
 YEAR = '2026'
 # repositorio de GitHub donde se publican las versiones («usuario/nube2stl»); '' = aún sin publicar
@@ -8,6 +8,14 @@ GITHUB_REPO = 'sullymike/nube2stl'
 
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
+    ('0.28.0', 'diciembre 2026', [
+        'Formato nuevo: escaneos de Dot3D (.dp), abiertos directamente. Cada fotograma clave (imagen de profundidad, '
+        'foto y posición de la cámara) se pasa a puntos con color y se juntan todos en cubos del tamaño de un píxel '
+        '(unos 3 mm): de 17,5 millones de puntos sale una nube de 1,8 millones, en 15 s',
+        'Dot3D: sin los puntos «volantes» de los bordes ni los de baja confianza, con la distorsión de la lente '
+        'corregida, normales hacia la cámara y la escena derecha (la vertical de Dot3D como Z); unidades en mm sin '
+        'preguntar',
+    ]),
     ('0.27.0', 'diciembre 2026', [
         'Ejecutables e instaladores para Windows, Linux y macOS, sin instalar Python: instalador .exe y .zip portátil '
         '(Windows), AppImage, .deb y .tar.gz (Linux), .dmg y .zip para Apple Silicon y para Intel (macOS). Los '

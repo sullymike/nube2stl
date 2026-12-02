@@ -2,7 +2,7 @@
 
 De la nube de puntos de un relieve (una piedra, una lápida, un friso, un fragmento) a una pieza **imprimible en 3D**.
 
-nube2stl lee nubes PLY, XYZ, PTS, CSV, LAS/LAZ y E57 (y mallas OBJ/STL). Ajusta el plano de la cara y hace la superficie,
+nube2stl lee nubes PLY, XYZ, PTS, CSV, LAS/LAZ, E57 y escaneos de Dot3D (.dp) (y mallas OBJ/STL). Ajusta el plano de la cara y hace la superficie,
 como mapa de alturas o con Poisson para objetos enteros. Después la cierra con paredes y base y la deja a la medida y la
 resolución de tu impresora. Guarda STL, 3MF, OBJ o PLY, y también una ficha PDF de la pieza.
 
