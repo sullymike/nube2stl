@@ -431,6 +431,28 @@ class Acabado(unittest.TestCase):
         self.assertTrue(any('maciza' in m for m in msgs))
 
 
+class SimplificarColor(unittest.TestCase):
+    def test_el_color_frena_la_simplificacion(self):
+        """Una losa plana con un dibujo de colores: por la forma se quedaría en casi nada (es plana), pero entonces el
+        dibujo se emborrona. En una copia sin impresora con color, la simplificación automática se para antes."""
+        if apart(self):
+            return
+        n = 300
+        V, F, _ = relief._mesh(np.zeros((n, n)), np.ones((n, n), bool), 1.0, 10.0)
+        x, y = V[:, 0], V[:, 1]
+        col = np.where((np.floor(x / 6) + np.floor(y / 6)) % 2 == 0, 230, 40)        # damero de 6 mm
+        col = np.where(V[:, 2] > 9.5, col, 128)                                        # solo en la cara de arriba
+        C = np.repeat(col[:, None], 3, 1).astype(np.uint8)
+        r = relief.Result(V, F, C, np.full((n, n), 10.0), 1.0, 1.0, 0, 0, relief._volume(V, F), mode='objeto')
+        msgs = []
+        forma = relief.simplify_auto(r, 0.25, quiet)
+        color = relief.simplify_auto(r, 0.25, msgs.append, ctol=relief.COLOR_TOL)
+        self.assertGreater(len(color.tris), 4 * len(forma.tris))
+        self.assertTrue(any('el color se perdería' in m for m in msgs), msgs)
+        e = relief._color_error(V, C.astype(float), color.verts, color.tris, color.vcolors)
+        self.assertLessEqual(e, relief.COLOR_TOL)
+
+
 class Ficha(unittest.TestCase):
     def test_pdf(self):
         import ficha

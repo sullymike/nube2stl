@@ -1242,6 +1242,10 @@ siempre limita la boquilla. En el modo 3D, la profundidad de Poisson automática
 <p>En «automático» se prueba con el 25 %, el 12,5 %, el 6 %… y se queda con la última que cumple la tolerancia de la
 <a href="#p-quality">calidad</a>. Así el fichero es lo más pequeño posible sin perder nada que la impresora pueda
 reproducir.</p>
+<p>En una <b>copia sin impresora con color</b> (para verla en un visor, archivarla o subirla a la web) cuenta además el
+color: el color va en los vértices, y con pocos vértices la imagen se emborrona aunque la forma no cambie. La
+simplificación se para antes de que el color pierda más de 10 niveles (de 255) en el 90 % de la superficie. Un muro
+plano con pinturas queda así con bastantes más triángulos que si solo contara la forma.</p>
 <p>Simplificación adaptativa por colapso de aristas con métrica cuádrica: se eliminan triángulos donde la superficie es plana
 (base, paredes, fondos lisos) y se conservan donde hay detalle. Se conservan siempre el contorno, la topología y la orientación
 de las caras, y después se comprueba que la malla sigue cerrada; si no lo estuviera, se descarta la simplificación y se avisa.

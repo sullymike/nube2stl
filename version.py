@@ -1,6 +1,6 @@
 """Versión, autoría e historial de cambios de nube2stl."""
 
-__version__ = '0.28.0'
+__version__ = '0.28.1'
 AUTHOR = 'Jorge Sánchez'
 YEAR = '2026'
 # repositorio de GitHub donde se publican las versiones («usuario/nube2stl»); '' = aún sin publicar
@@ -8,6 +8,12 @@ GITHUB_REPO = 'sullymike/nube2stl'
 
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
+    ('0.28.1', 'diciembre 2026', [
+        'Copia sin impresora con color: la simplificación automática cuida también el color, no solo la forma. En '
+        'un muro plano la forma permitía quedarse en muy pocos triángulos y el color de los vértices salía borroso '
+        '(el mural de Dot3D con base de 300 mm: 35.000 triángulos y 1,4 MB de OBJ); ahora se para antes de que el '
+        'color pierda más de 10 niveles en el 90 % de la superficie (280.000 triángulos, 12 MB)',
+    ]),
     ('0.28.0', 'diciembre 2026', [
         'Formato nuevo: escaneos de Dot3D (.dp), abiertos directamente. Cada fotograma clave (imagen de profundidad, '
         'foto y posición de la cámara) se pasa a puntos con color y se juntan todos en cubos del tamaño de un píxel '

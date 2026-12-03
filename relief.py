@@ -1691,15 +1691,16 @@ def reconstruct(p, prm: Params, rgb=None, log=lambda s: None, normals=None, mesh
         r = open_surface(r, p, log)
     color = r.vcolors is not None
     log(f'Tamaño del fichero sin simplificar: {sizes_text(len(r.verts), len(r.tris), color)}')
+    ctol = COLOR_TOL if color and is_real(prm) else 0.0        # copia sin impresora con color: que no se pierda
     if prm.simplify <= 0 and rf and r.xform is not None:          # dos tolerancias: la de las zonas, más fina
         tol = tolerance(prm, r.res)
         tol_in = min(tol, REAL_TOL.get(getattr(prm, 'use', 'archivo'), 0.25) * rf * r.scale)
         Tinv = np.linalg.inv(np.asarray(r.xform, np.float64))
         inside = lambda v: zone_mask(np.asarray(v, np.float64) @ Tinv[:3, :3].T + Tinv[:3, 3], prm.detail)  # noqa: E731
-        r = simplify_zoned(r, tol, tol_in, inside, log)
+        r = simplify_zoned(r, tol, tol_in, inside, log, ctol)
         log(f'Tamaño final: {sizes_text(len(r.verts), len(r.tris), color)}')
     elif prm.simplify <= 0:
-        r = simplify_auto(r, tolerance(prm, r.res), log, threads_for(prm, 'simplify'))
+        r = simplify_auto(r, tolerance(prm, r.res), log, threads_for(prm, 'simplify'), ctol)
         log(f'Tamaño final: {sizes_text(len(r.verts), len(r.tris), color)}')
     elif prm.simplify < 100:
         f = prm.simplify / 100
@@ -2132,6 +2133,42 @@ def _mesh_error(V0, T0, V, T, nsamples=400_000, pts=None):
         return h['mean'], h['RMS'] * 2.6, h['max'], h['RMS'] * 3.3   # sin percentiles: aproximación gaussiana
 
 
+# simplificación de una copia sin impresora con color: además de la forma, que el color de los vértices no se pierda.
+# Diferencia de color (media de R, G, B, de 0 a 255) entre cada vértice original y la malla simplificada en ese punto;
+# su percentil 90 no debe pasar de COLOR_TOL. Con 10, el mural de Dot3D se queda en 280.000 triángulos (OBJ de unos
+# 12 MB, con el color de la nube); solo con la forma bajaba a 35.000 y el color salía borroso (p90 = 19).
+COLOR_TOL = 10.0
+
+
+def _color_error(V0, C0, V, T, C, nsamples=400_000):
+    """Percentil 90 de la diferencia de color entre los vértices originales (V0, colores C0) y el color interpolado
+    en el punto más cercano de la malla simplificada (V, T, colores por vértice C). None si no hay Open3D."""
+    try:
+        import open3d as o3d
+    except ImportError:
+        return None
+    if len(V0) > nsamples:
+        k = np.random.default_rng(0).choice(len(V0), nsamples, replace=False)
+        V0, C0 = V0[k], C0[k]
+    scene = o3d.t.geometry.RaycastingScene()
+    scene.add_triangles(o3d.core.Tensor(V.astype(np.float32)), o3d.core.Tensor(T.astype(np.uint32)))
+    q = scene.compute_closest_points(o3d.core.Tensor(np.asarray(V0, np.float32)))
+    tid, uv = q['primitive_ids'].numpy().astype(np.int64), q['primitive_uvs'].numpy()
+    w = np.c_[1 - uv.sum(1), uv]
+    c = (C[T[tid]].astype(np.float64) * w[:, :, None]).sum(1)
+    return float(np.percentile(np.abs(c - C0).mean(1), 90))
+
+
+def _color_check(r, ctol, out):
+    """(cumple, texto para el registro) del criterio de color, o (True, '') si no se mira."""
+    if not ctol or r.vcolors is None or out[2] is None:
+        return True, ''
+    e = _color_error(r.verts, r.vcolors.astype(np.float64), out[0], out[1], out[2])
+    if e is None:
+        return True, ''
+    return e <= ctol, f', color p90 {e:.1f}'
+
+
 def _decimate_selected(V, T, vcol, sel, target):
     """Simplifica solo las caras sel (bool por cara) hasta que de ellas queden ~target (PyMeshLab cuenta solo las
     seleccionadas; las demás no se tocan). Con la malla llevada a DECIMATE_SIZE de lado, como _decimate_mesh.
@@ -2154,11 +2191,11 @@ def _decimate_selected(V, T, vcol, sel, target):
 ZONED_MAX_TOL = 3.0               # simplificación por zonas: error máximo admitido, en tolerancias
 
 
-def simplify_zoned(r, tol_out, tol_in, inside, log=lambda s: None):
+def simplify_zoned(r, tol_out, tol_in, inside, log=lambda s: None, ctol=0.0):
     """Simplificación automática con dos tolerancias: fuera de las zonas de detalle, tol_out; dentro, tol_in (más
     fina). inside(verts) -> bool por vértice. Primero se simplifica lo de fuera (sin tocar las zonas) y luego lo de
     dentro, cada parte mientras su error (medido solo con los puntos originales de esa parte) cumpla su tolerancia,
-    como simplify_auto."""
+    como simplify_auto (también el color, con ctol)."""
     try:
         import pymeshlab  # noqa: F401
     except ImportError:
@@ -2189,8 +2226,11 @@ def simplify_zoned(r, tol_out, tol_in, inside, log=lambda s: None):
             # 2× la tolerancia como el p99,9: en una malla real de millones de triángulos un solo vértice a 7,07 mm
             # con 3,5 de tolerancia dejaba la malla entera sin simplificar (220 MB de STL)
             ok = err[1] <= tol and err[3] <= 2 * tol and err[2] <= ZONED_MAX_TOL * tol
+            cok, ctxt = _color_check(r, ctol, out) if ok else (True, '')
             log(f'  {name}, {pct:g} % ({len(out[1]):,} triángulos en total): error p99 {err[1]:.3g} mm, '
-                f'p99,9 {err[3]:.3g} mm, máximo {err[2]:.3g} mm {"✔" if ok else "✘"}')
+                f'p99,9 {err[3]:.3g} mm, máximo {err[2]:.3g} mm{ctxt} '
+                f'{"✔" if ok and cok else "✘"}{"" if cok else " (el color se perdería)"}')
+            ok = ok and cok
             if not ok:
                 break
             best, best_err = out, err
@@ -2256,10 +2296,11 @@ def simplify(r: Result, pct, log=lambda s: None, workers=None):
     return _simplified(r, out, err)
 
 
-def simplify_auto(r: Result, tol, log=lambda s: None, workers=None):
+def simplify_auto(r: Result, tol, log=lambda s: None, workers=None, ctol=0.0):
     """Simplifica todo lo posible sin que la impresión lo note: va reduciendo (25 %, 12 %, 6 %…) mientras el error
     respecto a la malla original cumpla: percentil 99 <= tol y percentil 99,9 <= 2·tol (mm de la pieza).
-    El segundo criterio evita que se cuelen zonas pequeñas con errores grandes (aristas, letras finas)."""
+    El segundo criterio evita que se cuelen zonas pequeñas con errores grandes (aristas, letras finas).
+    Con ctol > 0 y color, además el percentil 90 de la pérdida de color <= ctol (_color_error)."""
     try:
         import pymeshlab  # noqa: F401
     except ImportError:
@@ -2276,8 +2317,10 @@ def simplify_auto(r: Result, tol, log=lambda s: None, workers=None):
             break
         err = _mesh_error(r.verts, r.tris, out[0], out[1])
         ok = err[1] <= tol and err[3] <= 2 * tol
-        log(f'  {pct:g} % ({len(out[1]):,} triángulos): error p99 {err[1]:.3f} mm, p99,9 {err[3]:.3f} mm '
-            f'{"✔" if ok else "✘ (supera la tolerancia)"}')
+        cok, ctxt = _color_check(r, ctol, out) if ok else (True, '')
+        log(f'  {pct:g} % ({len(out[1]):,} triángulos): error p99 {err[1]:.3f} mm, p99,9 {err[3]:.3f} mm{ctxt} '
+            f'{"✔" if ok and cok else "✘ (supera la tolerancia)" if not ok else "✘ (el color se perdería)"}')
+        ok = ok and cok
         if not ok:
             break
         best, best_err, cur = out, err, out
