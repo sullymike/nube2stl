@@ -9,6 +9,7 @@ GITHUB_REPO = 'sullymike/nube2stl'
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
     ('0.28.1', 'diciembre 2026', [
+        'Malla 3D: casilla «Textura» (y tecla T) para ver la malla con la imagen del escaneo o sin ella',
         'Abrir: el cuadro empieza en la carpeta de la última nube abierta (también el del lote y el de cargar '
         'ajustes), no en la carpeta desde la que se lanzó el programa',
         'Copia sin impresora: la base que se propone es el 2 % del lado mayor (90 mm en un mural de 4,5 m; antes '

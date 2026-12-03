@@ -236,6 +236,7 @@ def brush_centers(P, mvp, p00, size, stroke, r_px):
 class NavView(gl.GLViewWidget):
     clicked = pyqtSignal(QPointF)          # clic izquierdo sin arrastrar (no se emite si es parte de un doble clic)
     escaped = pyqtSignal()                 # tecla Esc
+    texture_key = pyqtSignal()             # tecla T: con o sin la imagen (malla)
     boxed = pyqtSignal(QRectF)             # modo recorte: rectángulo dibujado (píxeles de la vista)
     lassoed = pyqtSignal(object)           # modo recorte con lazo: [QPointF] (píxeles de la vista)
     brushed = pyqtSignal(object)           # pincel: trazo [QPointF] (píxeles de la vista)
@@ -529,6 +530,8 @@ class NavView(gl.GLViewWidget):
             self.fit()
         elif k == Qt.Key_Escape:
             self.escaped.emit()
+        elif k == Qt.Key_T:
+            self.texture_key.emit()
         else:
             super().keyPressEvent(ev)
 
@@ -749,6 +752,12 @@ class Viewer3D(QWidget):
             ch.setToolTip('Dibujar las aristas de los triángulos (para ver la simplificación)')
             bl.addWidget(ch)
             self.opts['edges'] = ch
+            ch = QCheckBox('Textura')
+            ch.setToolTip('Ver la malla con la imagen del escaneo encima (Color: imagen) o sin ella, de color piedra,\n'
+                          'para ver solo la forma. Tecla T. Solo si la nube tiene color.')
+            ch.setEnabled(False)
+            bl.addWidget(ch)
+            self.opts['texture'] = ch
         lay.addWidget(bar)
         self.dev = None
         self.zone = None                         # malla: vértices de las zonas de detalle
@@ -758,15 +767,20 @@ class Viewer3D(QWidget):
         if kind == 'malla':
             lay.addWidget(self._tools_bar(colors))
         lay.addWidget(self.view, 1)
-        hint = QLabel(self.HINT + (' · <b>Clic</b> en un punto rojo: conservar su grupo' if kind == 'nube' else ''))
+        hint = QLabel(self.HINT + (' · <b>Clic</b> en un punto rojo: conservar su grupo' if kind == 'nube' else
+                                   ' · <b>T</b> con o sin textura'))
         hint.setStyleSheet(f'background: white; color: {colors["muted"]}; font-size: 8.5pt; padding: 3px 8px; '
                            f'border-top: 1px solid {colors["line"]};')
         hint.setWordWrap(True)
         lay.addWidget(hint)
         self.hint = hint
         self._data = None
-        for w in self.opts.values():
-            (getattr(w, 'currentTextChanged', None) or w.toggled).connect(lambda *_: self._redraw())
+        for name, w in self.opts.items():
+            if name != 'texture':
+                (getattr(w, 'currentTextChanged', None) or w.toggled).connect(lambda *_: self._redraw())
+        if 'texture' in self.opts:
+            self.opts['texture'].toggled.connect(self._texture_toggled)
+            self.view.texture_key.connect(lambda: self.opts['texture'].isEnabled() and self.opts['texture'].toggle())
         self._cut_timer = QTimer(self)
         self._cut_timer.setSingleShot(True)
         self._cut_timer.setInterval(60)
@@ -864,12 +878,29 @@ class Viewer3D(QWidget):
             self.color_cb.blockSignals(False)
         self.color_cb.setEnabled(len(items) > 1)
         self.zone_info.setVisible(zone and self.color_cb.currentText() == 'zonas de detalle')
+        tx = self.opts.get('texture')
+        if tx is not None:                            # la casilla Textura sigue al desplegable
+            tx.blockSignals(True)
+            tx.setEnabled(img)
+            tx.setChecked(img and self.color_cb.currentText() == 'imagen')
+            tx.blockSignals(False)
         on = have and self.color_cb.currentText() == 'desviación'
         for w in self.dev_widgets:
             w.setVisible(on)
         self._spacer.setVisible(not on)
         for w in (self.cut_axis, self.cut_slider, self.cut_lbl):
             w.setEnabled(self.cut_cb.isChecked())
+
+    def _texture_toggled(self, on):
+        """Casilla Textura (o tecla T): Color «imagen» o el que había antes (piedra si era imagen)."""
+        cur = self.color_cb.currentText()
+        if on and cur != 'imagen':
+            self._color_before = cur
+            self.color_cb.setCurrentText('imagen')
+        elif not on and cur == 'imagen':
+            back = getattr(self, '_color_before', 'piedra')
+            items = [self.color_cb.itemText(i) for i in range(self.color_cb.count())]
+            self.color_cb.setCurrentText(back if back in items and back != 'imagen' else 'piedra')
 
     def dev_limit(self):
         t = self.scale_cb.currentText()
