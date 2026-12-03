@@ -1040,6 +1040,9 @@ o un sello. Normalmente conviene combinarlo con <i>Espejar</i>, para que la copi
 <p>Espesor macizo que se añade por debajo del punto más bajo del relieve (en modo objeto, solo con
 <a href="#p-ground">Abierto por abajo</a>). Con 2–3 mm basta para una pieza pequeña;
 para piezas grandes o que vayan a colgarse, usa 4–6 mm.</p>
+<p>En una <b>copia sin impresora</b> se propone una base proporcional: el 2 % del lado mayor de la copia, redondeado a
+5 mm, entre 3 y 500 mm (90 mm en un mural de 4,5 m a 1:1; 5 mm en una pieza de 30 cm). Se pone al elegir ese destino,
+al abrir una nube con él ya elegido y al cambiar la escala, mientras no la cambies a mano.</p>
 
 <p class="ej"><b>Valores de ejemplo:</b> 3 mm en general · 2 mm para piezas pequeñas · 4–6 mm para placas que se cuelgan o moldes.</p>
 <h3 id="p-frame">Marco</h3>
@@ -1173,7 +1176,9 @@ modo de relieve).</p>
 <h3 id="p-label_size">Altura del texto</h3>
 <p class="def">mm · por defecto automática</p>
 <p>Altura de las letras del rótulo. Automática: la mayor que quepa en la base, entre 8 y 2 mm. Por debajo de 3 mm en
-filamento con boquilla de 0,4 las letras se empastan.</p>
+filamento con boquilla de 0,4 las letras se empastan. En una <b>copia sin impresora</b> las letras automáticas crecen con
+la pieza (esas alturas por el lado corto de la base entre 150 mm) y el hondo es el 8 % de la letra: en un mural de
+4,5 × 2,6 m a 1:1, letras de unos 14 cm y 11 mm de hondo, no una firma de 8 mm perdida en una base de metros.</p>
 <h3 id="p-label_scale">Escala en el rótulo</h3>
 <p class="def">Casilla · por defecto marcada</p>
 <p>Si fijas la <a href="#p-ratio">escala 1:N</a> para imprimir una réplica, el rótulo de la base lleva una línea más,
@@ -1461,6 +1466,8 @@ Los OBJ y STL se leen por bloques (un OBJ de 2,5 GB ocupa unos 2 GB al leerlo; a
   tenía. En una <b>copia sin impresora con color</b> lleva además una <b>textura</b>: la imagen del escaneo en un
   <code>.jpg</code> aparte (con su <code>.mtl</code>, del mismo nombre), con el detalle de la nube aunque los triángulos
   sean grandes. Copia o envía los tres ficheros juntos.</td></tr>
+  <tr><td>GLB</td><td>Para visores web y de móvil (Sketchfab, three.js, el visor 3D de Windows, realidad aumentada): un solo
+  fichero con la malla y su textura dentro (o el color de los vértices), en metros, como pide el formato glTF.</td></tr>
   <tr><td>PLY con color</td><td>Ver o compartir el modelo con el color original (MeshLab, CloudCompare, Blender), o para impresoras a color.
       Es el más compacto.</td></tr>
 </table>

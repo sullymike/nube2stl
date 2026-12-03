@@ -205,9 +205,22 @@ def foot_step(V):
     return max(LABEL_PX, float(np.sqrt(w * h / FOOT_CELLS)))
 
 
-def place_label(foot, lo, g, text, size, avoid, log, gt=LABEL_PX):
-    """Busca dónde cabe el rótulo en la huella foot (rejilla de paso g, origen lo). -> (máscara del texto a gt mm
-    por píxel, x0, y0 de su esquina en mm, altura de las letras) o None."""
+LABEL_SIZES = (8, 7, 6, 5, 4, 3.5, 3, 2.5, 2)    # alturas automáticas de las letras (mm, pieza impresa)
+LABEL_REF = 150.0                 # copia sin impresora: las alturas, × lado corto de la base / LABEL_REF
+
+
+def label_factor(V, prm):
+    """Las letras automáticas de una copia sin impresora crecen con la pieza: en un mural de 4,5 × 2,6 m a 1:1, 8 mm
+    eran una firma diminuta en una base de metros. Factor = lado corto / 150 mm (1 en piezas pequeñas o impresas)."""
+    if not relief.is_real(prm):
+        return 1.0
+    return max(1.0, float(min(np.ptp(V[:, 0]), np.ptp(V[:, 1]))) / LABEL_REF)
+
+
+def place_label(foot, lo, g, text, size, avoid, log, gt=LABEL_PX, k=1.0):
+    """Busca dónde cabe el rótulo en la huella foot (rejilla de paso g, origen lo); letras automáticas de
+    LABEL_SIZES × k. -> (máscara del texto, x0, y0 de su esquina en mm, altura de las letras, mm por píxel de la
+    máscara) o None. El píxel es gt, o h/60 en letras grandes (que no salgan millones de triángulos)."""
     margin = 1.0
     free = ndimage.binary_erosion(foot, iterations=max(1, int(np.ceil(margin / g))))
     yy, xx = np.mgrid[0:foot.shape[0], 0:foot.shape[1]]
@@ -215,17 +228,18 @@ def place_label(foot, lo, g, text, size, avoid, log, gt=LABEL_PX):
         free &= np.hypot(lo[0] + (xx + .5) * g - x, lo[1] + (yy + .5) * g - y) > rr + margin
     S = np.pad(free.astype(np.int64), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
     cy, cx = np.argwhere(free).mean(0) if free.any() else (0, 0)
-    sizes = [size] if size > 0 else [8, 7, 6, 5, 4, 3.5, 3, 2.5, 2]
+    sizes = [size] if size > 0 else [float(round(h * k)) if h * k >= 10 else h * k for h in LABEL_SIZES]
     for h in sizes:
-        m = text_mask(text, h, gt)[:, ::-1]         # en espejo: se lee mirando la base desde abajo
-        th, tw = (int(np.ceil(k * gt / g)) + 1 for k in m.shape)          # lo que ocupa en la rejilla
+        gh = max(gt, h / 60)
+        m = text_mask(text, h, gh)[:, ::-1]         # en espejo: se lee mirando la base desde abajo
+        th, tw = (int(np.ceil(n * gh / g)) + 1 for n in m.shape)          # lo que ocupa en la rejilla
         if th >= free.shape[0] or tw >= free.shape[1]:
             continue
         win = S[th:, tw:] - S[:-th, tw:] - S[th:, :-tw] + S[:-th, :-tw]
         ok = np.argwhere(win == th * tw)
         if len(ok):
-            k = np.argmin(np.hypot(ok[:, 0] + th / 2 - cy, ok[:, 1] + tw / 2 - cx))
-            return m, lo[0] + ok[k][1] * g, lo[1] + ok[k][0] * g, h
+            j = np.argmin(np.hypot(ok[:, 0] + th / 2 - cy, ok[:, 1] + tw / 2 - cx))
+            return m, lo[0] + ok[j][1] * g, lo[1] + ok[j][0] * g, h, gh
         if size > 0:
             break
     return None
@@ -265,14 +279,16 @@ def apply(r, prm, log=lambda s: None):
             log('AVISO: no hay cara de apoyo plana en z = 0; no se graba el rótulo')
         else:
             pl = place_label(foot, lo, g, text, getattr(prm, 'label_size', 0),
-                             [(x, y, drain / 2) for x, y, _ in holes], log)
+                             [(x, y, drain / 2) for x, y, _ in holes], log, k=label_factor(V, prm))
             if pl is None:
                 log(f'AVISO: el rótulo «{text}» no cabe en la base (prueba un texto más corto o letras más '
                     f'pequeñas); no se graba')
             else:
-                m, x0, y0, h = pl
-                gt = LABEL_PX
-                depth = max(0.4, min(1.0, 3 * prm.layer))
+                m, x0, y0, h, gt = pl
+                if relief.is_real(prm):                 # copia sin impresora: hondo proporcional a la letra
+                    depth = min(max(0.4, 0.08 * h), 0.5 * max(prm.base, 0.8))
+                else:
+                    depth = max(0.4, min(1.0, 3 * prm.layer))
                 if cav is not None:
                     depth = min(depth, 0.45 * wall)
                 m = _no_diagonals(m)

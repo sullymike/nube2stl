@@ -9,6 +9,13 @@ GITHUB_REPO = 'sullymike/nube2stl'
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
     ('0.28.1', 'diciembre 2026', [
+        'Copia sin impresora: la base que se propone es el 2 % del lado mayor (90 mm en un mural de 4,5 m; antes '
+        '25 mm) y se pone también al abrir una nube con ese destino ya elegido (antes se quedaba la de impresión, '
+        '3 mm). Orientar ya no habla del lado mayor de impresión, sino de la escala de la copia',
+        'Rótulo en copias sin impresora: letras automáticas a la escala de la pieza (en el mural, 137 mm y 11 mm de '
+        'hondo, no 8 mm) y «Altura del texto» hasta 2 m',
+        'Textura: la imagen se aprovecha mejor (los trozos se colocan «en horizonte», no en filas: un 16 % más '
+        'pequeña) y nuevo formato GLB, para visores web y de móvil, con la textura dentro',
         'Rótulo en piezas grandes: en una copia a 1:1 de un mural (base de 4,5 × 2,6 m) el rótulo usaba 24 GB de '
         'memoria y casi 3 minutos (la estimación decía 3,3 GB) y al final «no cabía». El sitio se buscaba en una '
         'rejilla de 0,15 mm de toda la base: 517 millones de celdas, casi vacías. Ahora la rejilla se adapta a la '

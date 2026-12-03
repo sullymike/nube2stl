@@ -422,6 +422,25 @@ class Acabado(unittest.TestCase):
         top = out.verts[:, 2] > 2.9
         self.assertTrue((out.vcolors[top] == [200, 120, 40]).all())
 
+    def test_copia_grande_base_y_rotulo_a_su_escala(self):
+        """Copia sin impresora de un mural de 4,5 × 2,6 m: base de 90 mm (2 % del lado mayor), no los 3 mm de una
+        impresión; y el rótulo con letras a la escala de la pieza (hasta 8 mm × lado corto / 150), no de 8 mm."""
+        import acabado
+        self.assertEqual(relief.real_base(4534), 90)
+        self.assertEqual(relief.real_base(300), 5)
+        self.assertEqual(relief.real_base(30_000), 500)
+        r = box_result(45, 26, 90)
+        r.verts = r.verts * [100, 100, 1]                          # 4500 × 2600 × 90 mm
+        r.volume = relief._volume(r.verts, r.tris)
+        msgs = []
+        out = acabado.apply(r, relief.Params(label='UAM', target='real', base=90), msgs.append)
+        h = float(next(m for m in msgs if 'grabado' in m).split('letras de ')[1].split(' mm')[0])
+        self.assertGreater(h, 100)                                 # 8 × 2600 / 150 ≈ 139
+        self.assertEqual(out.bad_edges, 0)
+        msgs = []
+        acabado.apply(box_result(60, 40, 10), relief.Params(label='UAM'), msgs.append)
+        self.assertIn('letras de 8 mm', next(m for m in msgs if 'grabado' in m))     # impresa: como siempre
+
     def test_escala_en_el_rotulo(self):
         """Con la escala fijada (Escala 1:N) y para imprimir, el rótulo lleva debajo «Escala 1:N»; solo eso si no hay
         texto, sin repetirla si ya está y nada en una copia sin impresora, sin escala fijada o con la casilla quitada."""
@@ -495,7 +514,8 @@ class Textura(unittest.TestCase):
             relief.export(os.path.join(d, 'caja.obj'), r, 'obj')
             self.assertTrue(os.path.exists(os.path.join(d, 'caja.mtl')))
             img = np.asarray(Image.open(os.path.join(d, 'caja.jpg'))).astype(float)
-            L = open(os.path.join(d, 'caja.obj')).read().split('\n')
+            with open(os.path.join(d, 'caja.obj')) as fh:
+                L = fh.read().split('\n')
         self.assertIn('mtllib caja.mtl', L)
         v = np.array([x.split()[1:4] for x in L if x.startswith('v ')], float)
         vt = np.array([x.split()[1:] for x in L if x.startswith('vt ')], float)
@@ -511,6 +531,41 @@ class Textura(unittest.TestCase):
         want = dam(P[:, 0], P[:, 1])[clear]
         got = c[clear, 2] < 100                                     # amarillo: poco azul
         self.assertGreater((want == got).mean(), 0.95)
+
+
+class GLB(unittest.TestCase):
+    def test_glb_con_textura_y_con_color(self):
+        """El GLB (visores web) es un glTF binario válido: cabecera, JSON y datos; en metros, Y arriba; con la
+        textura dentro (JPEG) o, sin ella, el color de los vértices."""
+        import json
+        import struct
+        import tempfile
+        import textura
+        V, F, _ = relief._mesh(np.zeros((10, 10)), np.ones((10, 10), bool), 10.0, 20.0)
+        rgb = np.full((len(V), 3), 200, np.uint8)
+        r = relief.Result(V, F, rgb, np.zeros((10, 10)), 10.0, 1.0, 0, 0, relief._volume(V, F), mode='3d',
+                          xform=np.eye(4))
+        q = np.c_[np.random.default_rng(0).uniform(0, 100, (20_000, 2)), np.full(20_000, 20.0)]
+        for tex in (None, textura.bake(r, q, np.full((len(q), 3), 90, np.uint8))):
+            r.texture = tex
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, 'p.glb')
+                relief.export(p, r)
+                with open(p, 'rb') as fh:
+                    b = fh.read()
+            magic, ver, total = struct.unpack('<III', b[:12])
+            self.assertEqual((magic, ver, total), (0x46546C67, 2, len(b)))
+            n = struct.unpack('<I', b[12:16])[0]
+            g = json.loads(b[20:20 + n])
+            prim = g['meshes'][0]['primitives'][0]
+            pos = g['accessors'][prim['attributes']['POSITION']]
+            np.testing.assert_allclose(np.subtract(pos['max'], pos['min']), [0.1, 0.02, 0.1], atol=1e-6)
+            self.assertEqual(g['accessors'][prim['indices']]['count'], 3 * len(F))
+            if tex is None:
+                self.assertIn('COLOR_0', prim['attributes'])
+            else:
+                self.assertIn('TEXCOORD_0', prim['attributes'])
+                self.assertEqual(g['images'][0]['mimeType'], 'image/jpeg')
 
 
 class Ficha(unittest.TestCase):
@@ -2068,7 +2123,7 @@ class TamanoReal(unittest.TestCase):
         p10 = relief.Params(mode='objeto', target='real', ratio=10, denoise=0)
         self.assertEqual(relief.piece_scale(p10, 6000), 0.1)
         self.assertAlmostEqual(relief.tolerance(p10, 40), relief.tolerance(p1, 40) / 10)
-        self.assertLess(relief.real_base(6000 * 0.1), relief.real_base(6000))      # 5 mm frente a 30
+        self.assertLess(relief.real_base(6000 * 0.1), relief.real_base(6000))      # 10 mm frente a 120
         self.assertEqual(relief.scale_txt(0.1), '1:10')
         self.assertEqual(relief.scale_txt(2.0), '2:1')
         r = relief.reconstruct(xyz, p10)

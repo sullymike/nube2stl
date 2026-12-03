@@ -330,8 +330,9 @@ SPEC = [
         ('label', 'Rótulo en la base', 's', {},
          'Texto grabado en la cara de apoyo (sigla de inventario, «Réplica 1:5», fecha…). Se lee mirando la\n'
          'base por debajo. Usa | para partir líneas. Vacío = sin rótulo.'),
-        ('label_size', 'Altura del texto', 'f', dict(lo=0, hi=50, step=0.5, dec=1, suf='mm', special='automática'),
-         'Altura de las letras del rótulo (mm). Automática: la mayor que quepa en la base, hasta 8 mm.'),
+        ('label_size', 'Altura del texto', 'f', dict(lo=0, hi=2000, step=0.5, dec=1, suf='mm', special='automática'),
+         'Altura de las letras del rótulo (mm). Automática: la mayor que quepa en la base, hasta 8 mm; en una\n'
+         'copia sin impresora, proporcional a la pieza (en un mural de 4,5 × 2,6 m, hasta 140 mm).'),
         ('label_scale', 'Escala en el rótulo', 'b', {},
          'Si fijas la escala (Tamaño › Escala 1:N) para imprimir, el rótulo de la base lleva debajo «Escala 1:N»\n'
          '(o solo eso, si no escribes rótulo). No se repite si ya la pones tú en el texto.'),
@@ -3650,6 +3651,10 @@ class MainWindow(QMainWindow):
             self.say(f'Por su forma, la nube parece: {next(k for k in recetas.KINDS if k["key"] == g[0])["short"]} '
                      f'({g[1]})')
             self._apply_guess()
+        w = self.widgets           # copia sin impresora: la base, proporcional a esta nube (no la de impresión)
+        if w['target'].currentText() == 'real' and w['base'].value() in (Params().base,
+                                                                         getattr(self, '_base_auto', None)):
+            self._auto_base()
         if self.load_info.get('guess_new') and self.load_info.get('guessed'):     # unidades supuestas y dudosas
             QTimer.singleShot(300, lambda: self.ask_units(force=self.widgets['target'].currentText() == 'real'))
 
@@ -4374,15 +4379,17 @@ class MainWindow(QMainWindow):
         path, kind = self._ask_format('Guardar malla', base, prefer)
         if path:
             sz = relief.file_sizes(len(self.result.verts), len(self.result.tris), self.result.vcolors is not None)
-            self.say(f'Tamaño estimado: {relief.fmt_bytes(sz[{"stl": "STL", "stla": "STL ASCII", "obj": "OBJ", "ply": "PLY", "3mf": "3MF"}[kind]])}')
+            self.say(f'Tamaño estimado: {relief.fmt_bytes(sz[{"stl": "STL", "stla": "STL ASCII", "obj": "OBJ", "ply": "PLY", "3mf": "3MF", "glb": "GLB"}[kind]])}')
             if kind in ('stl', 'stla', '3mf') and self.result.vcolors is not None:
                 self.say('Nota: este formato no guarda el color; usa PLY u OBJ si lo necesitas.')
             if getattr(self.result, 'texture', None) is not None:
                 if kind == 'obj':
                     self.say('El OBJ lleva al lado su textura (.jpg) y su .mtl, con el mismo nombre: cópialos juntos.')
+                elif kind == 'glb':
+                    self.say('El GLB lleva dentro la malla y la textura, en un solo fichero (en metros).')
                 else:
-                    self.say('Nota: la textura (la imagen con todo el detalle) solo va en el OBJ; este formato lleva '
-                             'el color en los vértices.')
+                    self.say('Nota: la textura (la imagen con todo el detalle) solo va en el OBJ y el GLB; este '
+                             'formato lleva el color en los vértices.')
             import registro
             reg = None
             if registro.auto_enabled() and not self.result_preview:

@@ -54,19 +54,26 @@ def _charts(V, F, scanned):
 
 
 def _pack(sizes):
-    """Coloca rectángulos (w, h) en filas. -> (posiciones (n, 2), ancho, alto)."""
-    order = np.argsort(-sizes[:, 1], kind='stable')
-    W = int(max(np.ceil(np.sqrt((sizes[:, 0] * sizes[:, 1]).sum() * 1.08)), sizes[:, 0].max()))
+    """Coloca rectángulos (w, h) en una imagen: «horizonte» (skyline), de mayor a menor alto; cada uno, en el sitio
+    donde quede más abajo (y a igualdad, más a la izquierda). Con filas quedaba vacía la mitad de la imagen del
+    mural. -> (posiciones (n, 2), ancho, alto)."""
+    order = np.lexsort((-sizes[:, 0], -sizes[:, 1]))
+    W = int(max(np.ceil(np.sqrt((sizes[:, 0] * sizes[:, 1]).sum() * 1.02)), sizes[:, 0].max()))
+    sky = np.zeros(W, np.int64)                 # altura ocupada en cada columna
     pos = np.zeros((len(sizes), 2), np.int64)
-    x = y = rowh = 0
     for i in order:
-        w, h = sizes[i]
-        if x + w > W:
-            x, y, rowh = 0, y + rowh, 0
+        w, h = int(sizes[i, 0]), int(sizes[i, 1])
+        # altura de apoyo para cada x posible: el máximo del horizonte en [x, x + w)
+        if w == 1:
+            best = sky
+        else:
+            from numpy.lib.stride_tricks import sliding_window_view
+            best = sliding_window_view(sky, w).max(1)
+        x = int(np.argmin(best))
+        y = int(best[x])
         pos[i] = (x, y)
-        x += w
-        rowh = max(rowh, h)
-    return pos, W, y + rowh
+        sky[x:x + w] = y + h
+    return pos, W, int(sky.max())
 
 
 def _layout(V, F, comp, direction, scanned_c, texel):
@@ -211,3 +218,83 @@ def write_obj(path, r, meta_line):
         np.savetxt(f, np.c_[F[:, 0] + 1, t[:, 0], F[:, 1] + 1, t[:, 1], F[:, 2] + 1, t[:, 2]],
                    fmt='f %d/%d %d/%d %d/%d')
     return [stem + '.mtl', stem + '.jpg']
+
+
+def _wedge_vertices(r):
+    """Vértices para los formatos con una coordenada de textura por vértice (GLB): uno por (vértice, trozo).
+    -> (índice del vértice original de cada uno, uv de cada uno, caras con los índices nuevos)."""
+    tex = r.texture
+    F = np.asarray(r.tris, np.int64)
+    key = F * (int(tex['chart'].max()) + 1) + np.asarray(tex['chart'], np.int64)[:, None]
+    ukey, first, inv = np.unique(key.ravel(), return_index=True, return_inverse=True)
+    return F.ravel()[first], tex['uv'].reshape(-1, 2)[first], inv.reshape(-1, 3)
+
+
+def write_glb(path, r, meta_line=''):
+    """glTF binario (.glb), para visores web (Sketchfab, three.js, el visor 3D de Windows…): un solo fichero con la
+    malla, sus normales y la textura (JPEG) o, sin textura, el color de los vértices. En metros y con Y hacia
+    arriba, como pide glTF (la pieza va en mm con Z hacia arriba)."""
+    import io
+    import json
+    import struct
+    import desviacion
+    V = np.asarray(r.verts, np.float64)
+    F = np.asarray(r.tris, np.int64)
+    N = desviacion.vertex_normals(V, F)
+    tex = getattr(r, 'texture', None)
+    if tex is not None:
+        idx, uv, faces = _wedge_vertices(r)
+        uv = np.c_[uv[:, 0], 1 - uv[:, 1]]                   # glTF: v = 0 arriba de la imagen
+    else:
+        idx, uv, faces = np.arange(len(V)), None, F
+    to_gl = lambda a: np.c_[a[:, 0], a[:, 2], -a[:, 1]]      # noqa: E731  Z arriba (mm) -> Y arriba
+    pos = (to_gl(V[idx]) / 1000.0).astype(np.float32)
+    nrm = to_gl(N[idx]).astype(np.float32)
+    blobs, views, accs = [], [], []
+
+    def add(data, target=None):
+        off = sum(len(b) for b in blobs)
+        b = data.tobytes()
+        blobs.append(b + b'\0' * (-len(b) % 4))
+        views.append(dict(buffer=0, byteOffset=off, byteLength=len(b), **({'target': target} if target else {})))
+        return len(views) - 1
+
+    def acc(data, ctype, typ, target=None, normalized=False, minmax=False):
+        a = dict(bufferView=add(data, target), componentType=ctype, count=len(data), type=typ)
+        if normalized:
+            a['normalized'] = True
+        if minmax:
+            a['min'], a['max'] = data.min(0).tolist(), data.max(0).tolist()
+        accs.append(a)
+        return len(accs) - 1
+
+    attrs = {'POSITION': acc(pos, 5126, 'VEC3', 34962, minmax=True), 'NORMAL': acc(nrm, 5126, 'VEC3', 34962)}
+    mat = {'name': 'escaneo', 'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 1.0}}
+    gl = {'asset': {'version': '2.0', 'generator': meta_line or 'nube2stl'}, 'scene': 0,
+          'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0, 'name': 'pieza'}]}
+    if tex is not None:
+        attrs['TEXCOORD_0'] = acc(uv.astype(np.float32), 5126, 'VEC2', 34962)
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.fromarray(tex['image']).save(buf, format='JPEG', quality=92)
+        img = add(np.frombuffer(buf.getvalue(), np.uint8))
+        gl['images'] = [{'bufferView': img, 'mimeType': 'image/jpeg'}]
+        gl['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}]
+        gl['textures'] = [{'source': 0, 'sampler': 0}]
+        mat['pbrMetallicRoughness']['baseColorTexture'] = {'index': 0}
+    elif r.vcolors is not None:
+        c = np.c_[np.asarray(r.vcolors, np.uint8)[idx], np.full(len(idx), 255, np.uint8)]
+        attrs['COLOR_0'] = acc(c, 5121, 'VEC4', 34962, normalized=True)
+    ind = acc(faces.astype(np.uint32).ravel(), 5125, 'SCALAR', 34963)
+    gl['meshes'] = [{'name': 'pieza', 'primitives': [{'attributes': attrs, 'indices': ind, 'material': 0}]}]
+    gl['materials'] = [mat]
+    gl['accessors'], gl['bufferViews'] = accs, views
+    binary = b''.join(blobs)
+    gl['buffers'] = [{'byteLength': len(binary)}]
+    js = json.dumps(gl, ensure_ascii=False).encode('utf-8')
+    js += b' ' * (-len(js) % 4)
+    total = 12 + 8 + len(js) + 8 + len(binary)
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<III', 0x46546C67, 2, total))
+        f.write(struct.pack('<II', len(js), 0x4E4F534A) + js)
+        f.write(struct.pack('<II', len(binary), 0x004E4942) + binary)

@@ -133,6 +133,7 @@ def file_sizes(nverts, ntris, color=False):
             'STL ASCII': int(227.2 * ntris),
             'OBJ': int(nverts * (25 + (18 if color else 0)) + ntris * (3 * (digits + 1) + 2)),
             'PLY': 250 + nverts * (15 if color else 12) + 13 * ntris,
+            'GLB': 1500 + nverts * (28 if color else 24) + 12 * ntris,
             '3MF': 1200 + int(12.5 * ntris)}          # comprimido: 11–14 bytes por triángulo
 
 
@@ -276,9 +277,10 @@ def fmt_vol(mm3):
 
 
 def real_base(L):
-    """Grosor de base razonable para una copia sin impresora: 0,5 % del lado mayor de la pieza (mm de la pieza, ya
-    escalada), entre 3 y 200 mm."""
-    return float(min(200, max(3, round(0.005 * L / 5) * 5)))
+    """Grosor de base razonable para una copia sin impresora: 2 % del lado mayor de la pieza (mm de la pieza, ya
+    escalada), redondeado a 5 mm, entre 3 y 500 mm. Un mural de 4,5 m a 1:1: 90 mm (con el 0,5 % de antes, 25 mm,
+    una lámina para algo de ese tamaño); una pieza de 30 cm: 5 mm."""
+    return float(min(500, max(3, round(0.02 * L / 5) * 5)))
 
 
 def warn_thin_base(prm, L, log):
@@ -2966,16 +2968,17 @@ def _volume(verts, tris):
 
 # ------------------------------------------------------------------ exportación
 FORMATS = {'STL binario (*.stl)': 'stl', '3MF (*.3mf)': '3mf', 'STL ASCII (*.stl)': 'stla', 'OBJ (*.obj)': 'obj',
-           'PLY con color (*.ply)': 'ply'}
-EXT = {'stl': '.stl', 'stla': '.stl', '3mf': '.3mf', 'obj': '.obj', 'ply': '.ply'}
+           'PLY con color (*.ply)': 'ply', 'GLB, para visores web (*.glb)': 'glb'}
+EXT = {'stl': '.stl', 'stla': '.stl', '3mf': '.3mf', 'obj': '.obj', 'ply': '.ply', 'glb': '.glb'}
 
 
 def export(path, r: Result, kind=None, meta=None):
     """Guarda la malla. meta: dict opcional (title, id, scale, source, notes…) que se graba en el fichero
     (cabecera del STL, metadatos del 3MF, comentario del OBJ/PLY) para saber luego de dónde salió."""
-    kind = kind or {'.stl': 'stl', '.obj': 'obj', '.ply': 'ply', '.3mf': '3mf'}.get(path[path.rfind('.'):].lower(),
-                                                                                 'stl')
-    w = {'stl': write_stl, 'stla': write_stl_ascii, 'obj': write_obj, 'ply': write_ply, '3mf': write_3mf}[kind]
+    kind = kind or {'.stl': 'stl', '.obj': 'obj', '.ply': 'ply', '.3mf': '3mf',
+                    '.glb': 'glb'}.get(path[path.rfind('.'):].lower(), 'stl')
+    w = {'stl': write_stl, 'stla': write_stl_ascii, 'obj': write_obj, 'ply': write_ply, '3mf': write_3mf,
+         'glb': write_glb}[kind]
     w(path, r, meta or {})
 
 
@@ -3017,6 +3020,12 @@ def write_stl_ascii(path, r, meta=None):
                 f'  vertex {b[2, 0]:.6e} {b[2, 1]:.6e} {b[2, 2]:.6e}\n endloop\nendfacet\n'
                 for a, b in zip(nb, tb)))
         f.write('endsolid nube2stl\n')
+
+
+def write_glb(path, r, meta=None):
+    """glTF binario para visores web, con la textura dentro si la hay (textura.write_glb)."""
+    import textura
+    textura.write_glb(path, r, _meta_line(meta or {}))
 
 
 def write_obj(path, r, meta=None):

@@ -36,7 +36,10 @@ def behind_html(st, prm):
             eng = ''
     txt = (f'<b>Nube</b> (mm): cara {L:.0f} × {W:.0f} · relieve ≈ {depth:.0f}{eng} · los puntos llegan a '
            f'<b>{back:.0f} por detrás</b> de la cara (laterales) y {front:.0f} por delante.')
-    if prm.ratio > 0:
+    if relief.is_real(prm):
+        txt += (f' Copia sin impresora a {relief.scale_txt(relief.real_scale(prm))}: 1 mm de la nube = {s:.3g} mm '
+                f'en la pieza.')
+    elif prm.ratio > 0:
         txt += f' A escala 1:{prm.ratio:g}, 1 mm de la nube = {s:.3g} mm en la pieza.'
     elif prm.target_len > 0:
         txt += f' En la pieza ({prm.target_len:g} mm) 1 mm de la nube = {s:.3g} mm.'
