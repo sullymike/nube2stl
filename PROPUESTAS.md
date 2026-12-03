@@ -624,3 +624,12 @@ conversor no hacía:
   frente es el lado de la cola. Prueba `Recorte.test_mirar_desde_auto_con_marco`: listel de 6 mm de 8, 14 y 20 mm
   (18–43 % de la superficie), bien. **Sorpresa: la lápida de ejemplo (moldura de 3 mm) también se leía desde
   detrás** (moldura hundida, letras en relieve) y nadie lo había notado; ahora sale bien. Los demás ejemplos, igual.
+
+- **Malla con la imagen encima (textura)**, pedida el 03-12-2026 y aplazada: OBJ + MTL + PNG y GLB para visores web.
+  Ahora el color va en los vértices (PLY, OBJ), así que si se simplifica mucho la malla se pierde color. Con una
+  textura, la malla puede quedarse en pocos triángulos y conservar el color de toda la nube. Plan: desplegar la malla
+  en un plano (parametrización de PyMeshLab), pintar en la imagen el color de la nube completa y, con Dot3D,
+  proyectar en cada zona la foto más cercana y frontal. Por qué se aplaza: con el mural de Dot3D no mejora. Sus 89
+  fotos son de 320 × 240 (la profundidad, de 640 × 480) y un píxel cubre entre 2,8 mm (a 74 cm) y 6,7 mm (a 1,8 m);
+  la nube, con un punto cada ~3 mm, ya recoge ese color en los vértices. Merecerá la pena con escaneos de color bueno
+  (fotogrametría, PLY o E57 con fotos de alta resolución).
