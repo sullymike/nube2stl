@@ -637,3 +637,8 @@ conversor no hacía:
   fotos son de 320 × 240 (la profundidad, de 640 × 480) y un píxel cubre entre 2,8 mm (a 74 cm) y 6,7 mm (a 1,8 m);
   la nube, con un punto cada ~3 mm, ya recoge ese color en los vértices. Merecerá la pena con escaneos de color bueno
   (fotogrametría, PLY o E57 con fotos de alta resolución).
+  **Revisado el 03-12-2026: con el mural SÍ mejoraría.** Lo de arriba era un error: la malla no tiene un vértice
+  cada 3 mm. En copia a 1:1 la celda es de 4,9 mm y, tras simplificar, las aristas de la cara miden 13 mm de
+  mediana (p90 21 mm): el color de los vértices es unas 4 veces más basto que el de la nube. El usuario lo nota al
+  comparar la nube con la malla (color «imagen» de Malla 3D). Con textura, el color iría a ~3 mm/píxel sin
+  depender de los triángulos.
