@@ -48,6 +48,93 @@ shaders.ShaderProgram('n2s_rasante', [shaders.VertexShader(_VERT),
                                           '0.22 + 0.95 * p'))])
 LIGHTS = {'rasante móvil': 'n2s_rasante', 'frontal': 'n2s_frontal', 'rasante fija': None}
 
+# las mismas luces sobre una textura (color «imagen» con la textura de la copia sin impresora: TexMeshItem)
+_VERT_TEX = _VERT.replace('gl_Position = ftransform();',
+                          'gl_TexCoord[0] = gl_MultiTexCoord0;\n        gl_Position = ftransform();')
+_FRAG_TEX = _FRAG.replace('void main() {', 'uniform sampler2D tex;\n    void main() {').replace(
+    'vec4 c = gl_Color;', 'vec4 c = texture2D(tex, gl_TexCoord[0].st);')
+shaders.ShaderProgram('n2s_frontal_tex', [shaders.VertexShader(_VERT_TEX),
+                                          shaders.FragmentShader(_FRAG_TEX % ('abs(n.z)', '0.45 + 0.65 * p'))])
+shaders.ShaderProgram('n2s_rasante_tex', [shaders.VertexShader(_VERT_TEX),
+                                          shaders.FragmentShader(_FRAG_TEX % (
+                                              'max(dot(n, normalize(vec3(-0.75, 0.55, 0.38))), 0.0)',
+                                              '0.40 + 0.75 * p'))])
+TEX_LIGHTS = {'rasante móvil': 'n2s_rasante_tex', 'frontal': 'n2s_frontal_tex', 'rasante fija': 'n2s_rasante_tex'}
+
+
+class TexMeshItem(gl.GLGraphicsItem.GLGraphicsItem):
+    """Malla con textura (la imagen del escaneo): una esquina por vértice de OpenGL, con su coordenada de textura y
+    su normal. La textura se sube a la tarjeta una vez y se reutiliza en cada redibujo (set_geometry cambia la luz o
+    el sombreado sin volver a subirla); release() la libera."""
+
+    def __init__(self, image):
+        super().__init__()
+        self.setGLOptions('opaque')
+        self.image = image
+        self.texid = None
+        self.pos = self.uv = self.nrm = None
+        self.program = 'n2s_rasante_tex'
+
+    def set_geometry(self, pos, uv, nrm, program):
+        self.pos = np.ascontiguousarray(pos, np.float32)
+        self.uv = np.ascontiguousarray(uv, np.float32)
+        self.nrm = np.ascontiguousarray(nrm, np.float32)
+        self.program = program
+
+    def _upload(self):
+        img = self.image
+        mx = int(GL.glGetIntegerv(GL.GL_MAX_TEXTURE_SIZE))
+        if max(img.shape[:2]) > mx:                       # tarjeta pequeña: la imagen, reducida para verla
+            from PIL import Image
+            im = Image.fromarray(img)
+            im.thumbnail((mx, mx))
+            img = np.asarray(im)
+        img = np.ascontiguousarray(img[::-1])            # fila 0 = v 0 (abajo), como en el OBJ
+        self.texid = GL.glGenTextures(1)
+        GL.glBindTexture(GL.GL_TEXTURE_2D, self.texid)
+        GL.glPixelStorei(GL.GL_UNPACK_ALIGNMENT, 1)
+        GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MIN_FILTER, GL.GL_LINEAR)
+        GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_MAG_FILTER, GL.GL_LINEAR)
+        GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_S, GL.GL_CLAMP_TO_EDGE)
+        GL.glTexParameteri(GL.GL_TEXTURE_2D, GL.GL_TEXTURE_WRAP_T, GL.GL_CLAMP_TO_EDGE)
+        GL.glTexImage2D(GL.GL_TEXTURE_2D, 0, GL.GL_RGB, img.shape[1], img.shape[0], 0, GL.GL_RGB,
+                        GL.GL_UNSIGNED_BYTE, img)
+
+    def release(self, view):
+        if self.texid is not None:
+            try:
+                view.makeCurrent()
+                GL.glDeleteTextures([self.texid])
+            except Exception:
+                pass
+            self.texid = None
+
+    def paint(self):
+        if self.pos is None or not len(self.pos):
+            return
+        self.setupGLState()
+        if self.texid is None:
+            self._upload()
+        with shaders.getShaderProgram(self.program):
+            GL.glActiveTexture(GL.GL_TEXTURE0)
+            GL.glEnable(GL.GL_TEXTURE_2D)
+            GL.glBindTexture(GL.GL_TEXTURE_2D, self.texid)
+            GL.glColor4f(1, 1, 1, 1)
+            GL.glEnableClientState(GL.GL_VERTEX_ARRAY)
+            GL.glEnableClientState(GL.GL_NORMAL_ARRAY)
+            GL.glEnableClientState(GL.GL_TEXTURE_COORD_ARRAY)
+            try:
+                GL.glVertexPointerf(self.pos)
+                GL.glNormalPointerf(self.nrm)
+                GL.glTexCoordPointerf(self.uv)
+                GL.glDrawArrays(GL.GL_TRIANGLES, 0, len(self.pos))
+            finally:
+                GL.glDisableClientState(GL.GL_TEXTURE_COORD_ARRAY)
+                GL.glDisableClientState(GL.GL_NORMAL_ARRAY)
+                GL.glDisableClientState(GL.GL_VERTEX_ARRAY)
+                GL.glBindTexture(GL.GL_TEXTURE_2D, 0)
+                GL.glDisable(GL.GL_TEXTURE_2D)
+
 MARKER_GL = {GL.GL_DEPTH_TEST: False, GL.GL_BLEND: True,
              'glBlendFunc': (GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)}
 
@@ -666,6 +753,8 @@ class Viewer3D(QWidget):
         self.dev = None
         self.zone = None                         # malla: vértices de las zonas de detalle
         self.image = None                        # malla: color del escaneo por vértice (uint8)
+        self.texture = None                      # malla: textura (textura.bake) y su TexMeshItem
+        self._tex_item = None
         if kind == 'malla':
             lay.addWidget(self._tools_bar(colors))
         lay.addWidget(self.view, 1)
@@ -700,8 +789,8 @@ class Viewer3D(QWidget):
         bl.addWidget(QLabel('Color'))
         cb = QComboBox()
         cb.addItems(['piedra', 'desviación'])
-        cb.setToolTip('Imagen: el color del escaneo sobre la malla, tal como va en el OBJ, PLY o 3MF (un color por\n'
-                      'vértice: con triángulos grandes, la imagen pierde detalle).\n'
+        cb.setToolTip('Imagen: el color del escaneo sobre la malla. En una copia sin impresora, la textura del OBJ\n'
+                      '(con todo el detalle de la nube); si no, el color de los vértices, como en el PLY.\n'
                       'Desviación: cuánto se separa la pieza del escaneo en cada punto (mm de la pieza).\n'
                       'Azul: a la pieza le falta material (aristas redondeadas, detalle perdido).\n'
                       'Rojo: le sobra (huecos rellenados, alisado). Blanco: coincide.\n'
@@ -1005,14 +1094,19 @@ class Viewer3D(QWidget):
                 return
 
     def show_mesh(self, verts, faces, smooth=None, dev=None, dev_auto=0.5, dev_text='', scale=None, zone=None,
-                  zone_text='', image=None):
+                  zone_text='', image=None, texture=None):
         """verts ya colocados (base en z=0, centrada en XY). smooth: marcar o no «Suave» (None = dejarlo).
         dev: desviación por vértice (mm, NaN sin escaneo) para el color «desviación».
         scale: factor nube -> pieza, para dar también los mm reales al medir.
         zone: vértices de las zonas de detalle (bool), para el color «zonas de detalle»; con zonas nuevas se elige
         ese color, para que se vean nada más generar.
         image: color del escaneo por vértice (uint8, N × 3) para el color «imagen»; si la malla anterior no lo
-        tenía, se elige ese color."""
+        tenía, se elige ese color. texture: textura de la malla (textura.bake; uv por esquina de cada cara de
+        faces): con ella, el color «imagen» enseña la imagen con todo su detalle, como el OBJ."""
+        if self._tex_item is not None:
+            self._tex_item.release(self.view)
+        self.texture = texture
+        self._tex_item = TexMeshItem(texture['image']) if texture is not None else None
         new_zone = zone is not None and zone.any() and getattr(self, 'zone', None) is None
         new_image = image is not None and getattr(self, 'image', None) is None
         self.image = image
@@ -1074,39 +1168,51 @@ class Viewer3D(QWidget):
                 vcol = np.tile(np.array(stone, np.float32), (len(P), 1))
                 vcol[self.zone, :3] = self.ZONE_COLOR
             line = None
-            if self.cut_cb.isChecked():
+            if self.color_cb.currentText() == 'imagen' and self._tex_item is not None and not self.cut_cb.isChecked():
+                md = gl.MeshData(vertexes=P, faces=faces)
+                nrm = md.vertexNormals()[faces] if smooth else np.repeat(md.faceNormals()[:, None], 3, 1)
+                self._tex_item.set_geometry(P[faces].reshape(-1, 3), self.texture['uv'].reshape(-1, 2),
+                                            nrm.reshape(-1, 3), TEX_LIGHTS[self.opts['light'].currentText()])
+                v.addItem(self._tex_item)
+                if self.opts['edges'].isChecked():
+                    v.addItem(gl.GLMeshItem(meshdata=md, drawFaces=False, drawEdges=True,
+                                            edgeColor=(0.16, 0.30, 0.38, 0.55), glOptions='opaque'))
+                vcol = 'tex'
+            tex = isinstance(vcol, str)                  # ya dibujada con su textura
+            if not tex and self.cut_cb.isChecked():
                 a = 'XYZ'.index(self.cut_axis.currentText())
                 lo, hi = float(P[:, a].min()), float(P[:, a].max())
                 c = lo + (hi - lo) * self.cut_slider.value() / 1000
                 self.cut_lbl.setText(f'{self.cut_axis.currentText()} = {c - lo:.1f} mm')
                 line = section_lines(P, faces, a, c)
                 P, faces, vcol = clip_mesh(P, faces, a, c, vcol)     # se ve lo que queda por debajo del plano
-            if shader:
-                if vcol is not None:
-                    md = gl.MeshData(vertexes=P, faces=faces, vertexColors=vcol)
-                    item = gl.GLMeshItem(meshdata=md, smooth=True, shader=shader, glOptions='opaque')
+            if not tex:
+                if shader:
+                    if vcol is not None:
+                        md = gl.MeshData(vertexes=P, faces=faces, vertexColors=vcol)
+                        item = gl.GLMeshItem(meshdata=md, smooth=True, shader=shader, glOptions='opaque')
+                    else:
+                        md = gl.MeshData(vertexes=P, faces=faces)
+                        item = gl.GLMeshItem(meshdata=md, smooth=smooth, shader=shader, color=stone, glOptions='opaque')
                 else:
                     md = gl.MeshData(vertexes=P, faces=faces)
-                    item = gl.GLMeshItem(meshdata=md, smooth=smooth, shader=shader, color=stone, glOptions='opaque')
-            else:
-                md = gl.MeshData(vertexes=P, faces=faces)
-                nrm = md.vertexNormals() if (smooth or vcol is not None) else md.faceNormals()
-                nrm = nrm / (np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-12)
-                light = np.array([-0.5, -0.6, 0.8])
-                light /= np.linalg.norm(light)
-                shade = 0.3 + 0.7 * np.clip(nrm @ light, 0, 1)
-                if vcol is not None:
-                    cols = np.c_[shade[:, None] * vcol[:, :3], np.ones_like(shade)]
-                    key = 'vertexColors'
-                else:
-                    cols = np.c_[shade * stone[0], shade * stone[1], shade * stone[2], np.ones_like(shade)]
-                    key = 'vertexColors' if smooth else 'faceColors'
-                md = gl.MeshData(vertexes=P, faces=faces, **{key: cols.astype(np.float32)})
-                item = gl.GLMeshItem(meshdata=md, smooth=key == 'vertexColors', shader=None, glOptions='opaque')
-            if self.opts['edges'].isChecked():
-                item.opts['drawEdges'] = True
-                item.opts['edgeColor'] = (0.16, 0.30, 0.38, 0.55)
-            v.addItem(item)
+                    nrm = md.vertexNormals() if (smooth or vcol is not None) else md.faceNormals()
+                    nrm = nrm / (np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-12)
+                    light = np.array([-0.5, -0.6, 0.8])
+                    light /= np.linalg.norm(light)
+                    shade = 0.3 + 0.7 * np.clip(nrm @ light, 0, 1)
+                    if vcol is not None:
+                        cols = np.c_[shade[:, None] * vcol[:, :3], np.ones_like(shade)]
+                        key = 'vertexColors'
+                    else:
+                        cols = np.c_[shade * stone[0], shade * stone[1], shade * stone[2], np.ones_like(shade)]
+                        key = 'vertexColors' if smooth else 'faceColors'
+                    md = gl.MeshData(vertexes=P, faces=faces, **{key: cols.astype(np.float32)})
+                    item = gl.GLMeshItem(meshdata=md, smooth=key == 'vertexColors', shader=None, glOptions='opaque')
+                if self.opts['edges'].isChecked():
+                    item.opts['drawEdges'] = True
+                    item.opts['edgeColor'] = (0.16, 0.30, 0.38, 0.55)
+                v.addItem(item)
             if line is not None and len(line):
                 li = gl.GLLinePlotItem(pos=line, mode='lines', color=(0.85, 0.12, 0.10, 1.0), width=2.5,
                                        antialias=True)

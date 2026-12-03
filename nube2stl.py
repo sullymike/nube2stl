@@ -4307,7 +4307,9 @@ class MainWindow(QMainWindow):
             return
         r = self.result
         verts, faces, dev, img = r.verts, r.tris, r.dev, r.vcolors
+        tex = getattr(r, 'texture', None)
         if len(faces) > MESH_PREVIEW_TRIS:
+            tex = None                              # la malla ligera no tiene las coordenadas de la textura
             verts, faces = self._preview_mesh(r)
             if dev is not None or img is not None:  # la malla ligera toma la desviación y el color del vértice
                 from scipy.spatial import cKDTree     # más cercano
@@ -4324,7 +4326,7 @@ class MainWindow(QMainWindow):
             ztxt = zone_text(r)
         self.mesh_view.show_mesh((verts - ctr).astype(np.float32), faces, smooth=r.mode in ('objeto', 'bloque'),
                                  dev=dev, dev_auto=desviacion.auto_limit(r), dev_text=txt, scale=r.scale,
-                                 zone=zone, zone_text=ztxt, image=img)
+                                 zone=zone, zone_text=ztxt, image=img, texture=tex)
 
     @staticmethod
     def _preview_mesh(r):
@@ -4375,6 +4377,12 @@ class MainWindow(QMainWindow):
             self.say(f'Tamaño estimado: {relief.fmt_bytes(sz[{"stl": "STL", "stla": "STL ASCII", "obj": "OBJ", "ply": "PLY", "3mf": "3MF"}[kind]])}')
             if kind in ('stl', 'stla', '3mf') and self.result.vcolors is not None:
                 self.say('Nota: este formato no guarda el color; usa PLY u OBJ si lo necesitas.')
+            if getattr(self.result, 'texture', None) is not None:
+                if kind == 'obj':
+                    self.say('El OBJ lleva al lado su textura (.jpg) y su .mtl, con el mismo nombre: cópialos juntos.')
+                else:
+                    self.say('Nota: la textura (la imagen con todo el detalle) solo va en el OBJ; este formato lleva '
+                             'el color en los vértices.')
             import registro
             reg = None
             if registro.auto_enabled() and not self.result_preview:

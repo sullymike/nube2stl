@@ -421,6 +421,7 @@ class Result:
     res: float = 0.0               # resolución usada (unidades de la nube)
     xform: object = None           # (4,4) transformación afín nube (mm) -> pieza (mm), para el mapa de desviación
     dev: object = None             # (Nv,) desviación de cada vértice respecto al escaneo (mm; NaN = sin datos)
+    texture: object = None         # textura (textura.bake): imagen del escaneo para el OBJ; solo copia sin impresora
     hollow: bool = False           # hueca: el volumen ya es el de la pared
     zclip: object = None           # (zmin, zmax) en la pieza: la parte de la nube que el modo representa
     corner: bool = False           # pieza de esquina (esquina.py): un mapa de alturas por cara
@@ -1724,6 +1725,12 @@ def reconstruct(p, prm: Params, rgb=None, log=lambda s: None, normals=None, mesh
             r.dev = desviacion.transfer(r0, r)
     if rf and xf is not None:                   # para pintarlas sobre la malla (zone_on_mesh)
         r.detail_zones, r.detail_xform, r.detail_res = [dict(z) for z in prm.detail], xf, rf
+    if is_real(prm) and rgb is not None and r.vcolors is not None:   # la imagen del escaneo, para el OBJ
+        try:
+            import textura
+            r.texture = textura.bake(r, p, rgb, log)
+        except Exception as e:                  # sin textura, el OBJ lleva el color en los vértices
+            log(f'(no se pudo hacer la textura: {e})')
     depth = r.relief_depth
     nl = depth / prm.layer if prm.layer > 0 else 0
     if is_real(prm):                            # copia sin impresora: ni capas ni impresora
@@ -3005,6 +3012,11 @@ def write_stl_ascii(path, r, meta=None):
 
 
 def write_obj(path, r, meta=None):
+    """OBJ con el color en los vértices; si la pieza tiene textura (copia sin impresora con color), también el .mtl
+    y la imagen .jpg con el mismo nombre (textura.write_obj)."""
+    if getattr(r, 'texture', None) is not None:
+        import textura
+        return textura.write_obj(path, r, _meta_line(meta or {}))
     with open(path, 'w', encoding='utf-8') as f:
         f.write('# ' + _meta_line(meta or {}) + '\n')
         if r.vcolors is not None:

@@ -294,9 +294,17 @@ y <i>Perfil</i>. En la nube: <i>Arriba</i>, <i>Frente</i> y <i>Lado</i>.</p>
       impresa. Sin marcar se ve cada triángulo plano. Viene marcado en los modos bloque y objeto.</li>
   <li><b>Malla, Triángulos:</b> dibuja las aristas, para ver dónde ha simplificado el programa (triángulos grandes en
       zonas lisas y pequeños en el detalle).</li>
-  <li><b>Malla, Color: imagen</b> (si la nube tiene color): la malla con el color del escaneo encima, tal como irá en el
-      OBJ, el PLY o el 3MF. El color va en los vértices, uno por vértice: donde los triángulos son grandes, la imagen
-      pierde detalle respecto a la nube. Con <i>Triángulos</i> se ve el tamaño de cada uno.</li>
+  <li><b>Malla, Color: imagen</b> (si la nube tiene color): la malla con el color del escaneo encima. En una copia sin
+      impresora es la <b>textura</b> que va en el OBJ: una imagen aparte, con el detalle de la nube (un píxel por
+      separación de los puntos, unos 2 mm en un mural de Dot3D a 1:1), sea cual sea el tamaño de los triángulos. Si
+      no hay textura (piezas para imprimir, mallas de más de 1,5 millones de triángulos en la vista o con el
+      <i>Corte</i>), se ve el color de los vértices, como va en el PLY: uno por vértice, así que donde los
+      triángulos son grandes la imagen pierde detalle.</li>
+  <li id="textura"><b>Cómo se hace la textura.</b> La malla se parte en trozos según hacia dónde mira cada triángulo
+      (seis direcciones), cada trozo se aplana sobre su plano y todos se colocan en una imagen. Cada píxel toma el
+      color de los puntos de la nube más cercanos. La base, la trasera y las paredes que añade el programa van con
+      píxeles 8 veces más grandes. La imagen se limita a 64 millones de píxeles (unos 8000 × 8000); si no cabe, los
+      píxeles se hacen más grandes y el registro lo dice.</li>
   <li>La malla se muestra completa hasta 1,5 millones de triángulos. Con la simplificación automática siempre
       queda por debajo.</li>
   <li><b>Malla, Color: desviación</b> (<a href="#desviacion">mapa de desviación</a>): colorea cada punto de la pieza según
@@ -1449,7 +1457,10 @@ Los OBJ y STL se leen por bloques (un OBJ de 2,5 GB ocupa unos 2 GB al leerlo; a
       unidades dentro (milímetros: no hay dudas de escala como con el STL), ocupa unas 4 veces menos que el STL y guarda el
       nombre, el número del registro, la escala y la nube de origen como metadatos. No guarda color.</td></tr>
   <tr><td>STL ASCII</td><td>Solo si algún programa antiguo lo exige. Ocupa unas 4–5 veces más.</td></tr>
-  <tr><td>OBJ</td><td>Intercambio con programas de modelado (Blender, etc.). Guarda el color por vértice si la nube lo tenía.</td></tr>
+  <tr><td>OBJ</td><td>Intercambio con programas de modelado (Blender, etc.). Guarda el color por vértice si la nube lo
+  tenía. En una <b>copia sin impresora con color</b> lleva además una <b>textura</b>: la imagen del escaneo en un
+  <code>.jpg</code> aparte (con su <code>.mtl</code>, del mismo nombre), con el detalle de la nube aunque los triángulos
+  sean grandes. Copia o envía los tres ficheros juntos.</td></tr>
   <tr><td>PLY con color</td><td>Ver o compartir el modelo con el color original (MeshLab, CloudCompare, Blender), o para impresoras a color.
       Es el más compacto.</td></tr>
 </table>
@@ -1517,7 +1528,8 @@ las pérdidas, de mayor a menor importancia:</p>
       morfológicas (cerrar, abrir, rellenar huecos) lo alteran en unas pocas celdas.</li>
   <li><b>Plano de referencia.</b> Si la cara no es plana (una columna, una superficie curva o alabeada), proyectarla sobre
       un plano la deforma: las zonas inclinadas pierden resolución y lo curvo queda «aplastado» en la base.</li>
-  <li><b>Color.</b> El STL no guarda color. Se conserva, como color por vértice promediado por celda, solo en OBJ y PLY.</li>
+  <li><b>Color.</b> El STL no guarda color. Se conserva, como color por vértice promediado por celda, solo en OBJ y PLY;
+      en una copia sin impresora, el OBJ lleva además la textura con el detalle de la nube.</li>
   <li><b>Simplificación.</b> Si la usas, introduce el error que muestra el panel (normalmente centésimas de mm).</li>
   <li><b>Precisión numérica.</b> El STL usa coma flotante de 32 bits, lo que supone un error de micras: irrelevante.</li>
 </ol>

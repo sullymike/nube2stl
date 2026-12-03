@@ -453,6 +453,47 @@ class SimplificarColor(unittest.TestCase):
         self.assertLessEqual(e, relief.COLOR_TOL)
 
 
+class Textura(unittest.TestCase):
+    def test_textura_con_el_detalle_de_la_nube(self):
+        """Una caja de pocos triángulos (cara de arriba de 30 × 30 celdas de 10 mm) y una nube densa con un damero de
+        4 mm encima: el color por vértice no puede llevar el damero (un vértice cada 10 mm), la textura sí. El OBJ
+        guardado lleva el .mtl y la imagen, y leído como lo leería otro programa da los colores del damero."""
+        import tempfile
+        from PIL import Image
+        import textura
+        V, F, _ = relief._mesh(np.zeros((30, 30)), np.ones((30, 30), bool), 10.0, 20.0)
+        rng = np.random.default_rng(0)
+        q = np.c_[rng.uniform(0, 300, 400_000), rng.uniform(0, 300, 400_000), np.full(400_000, 20.0)]
+        dam = lambda x, y: (np.floor(x / 4) + np.floor(y / 4)) % 2 == 0          # noqa: E731
+        rgb = np.where(dam(q[:, 0], q[:, 1])[:, None], [230, 200, 40], [30, 40, 160]).astype(np.uint8)
+        vcol = np.full((len(V), 3), 128, np.uint8)
+        r = relief.Result(V, F, vcol, np.full((30, 30), 20.0), 10.0, 1.0, 0, 0, relief._volume(V, F), mode='3d',
+                          xform=np.eye(4))
+        r.texture = textura.bake(r, q, rgb, quiet)
+        self.assertIsNotNone(r.texture)
+        self.assertLess(r.texture['texel'], 1.5)
+        with tempfile.TemporaryDirectory() as d:
+            relief.export(os.path.join(d, 'caja.obj'), r, 'obj')
+            self.assertTrue(os.path.exists(os.path.join(d, 'caja.mtl')))
+            img = np.asarray(Image.open(os.path.join(d, 'caja.jpg'))).astype(float)
+            L = open(os.path.join(d, 'caja.obj')).read().split('\n')
+        self.assertIn('mtllib caja.mtl', L)
+        v = np.array([x.split()[1:4] for x in L if x.startswith('v ')], float)
+        vt = np.array([x.split()[1:] for x in L if x.startswith('vt ')], float)
+        f = np.array([[w.split('/') for w in x.split()[1:]] for x in L if x.startswith('f ')], int) - 1
+        top = np.flatnonzero((v[f[:, :, 0], 2] > 19.9).all(1))      # cara de arriba
+        bc = rng.dirichlet([1, 1, 1], len(top))                     # un punto al azar en cada triángulo
+        P = (v[f[top, :, 0]] * bc[:, :, None]).sum(1)
+        uv = (vt[f[top, :, 1]] * bc[:, :, None]).sum(1)
+        H, W = img.shape[:2]
+        c = img[np.clip(((1 - uv[:, 1]) * H).astype(int), 0, H - 1), np.clip((uv[:, 0] * W).astype(int), 0, W - 1)]
+        x, y = P[:, 0] % 4, P[:, 1] % 4
+        clear = (np.minimum(x, 4 - x) > 0.8) & (np.minimum(y, 4 - y) > 0.8)  # lejos de las rayas del damero
+        want = dam(P[:, 0], P[:, 1])[clear]
+        got = c[clear, 2] < 100                                     # amarillo: poco azul
+        self.assertGreater((want == got).mean(), 0.95)
+
+
 class Ficha(unittest.TestCase):
     def test_pdf(self):
         import ficha

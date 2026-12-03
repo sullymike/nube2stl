@@ -629,7 +629,11 @@ conversor no hacía:
   (18–43 % de la superficie), bien. **Sorpresa: la lápida de ejemplo (moldura de 3 mm) también se leía desde
   detrás** (moldura hundida, letras en relieve) y nadie lo había notado; ahora sale bien. Los demás ejemplos, igual.
 
-- **Malla con la imagen encima (textura)**, pedida el 03-12-2026 y aplazada: OBJ + MTL + PNG y GLB para visores web.
+- **Malla con la imagen encima (textura)** — *HECHA el 03-12-2026 (0.28.1), `textura.py`: cartas por dirección (6) y
+  escaneo, proyección plana, filas, color de los 4 puntos más cercanos, márgenes rellenados; OBJ + .mtl + .jpg; visor
+  con TexMeshItem. Mural: 2472 × 2910 píxeles de 2 mm, 4.060 trozos, unos 5 s. Pendiente: GLB, aprovechar mejor la
+  imagen (la mitad queda vacía con las filas), usar directamente las fotos de Dot3D.* Pedida el 03-12-2026:
+  OBJ + MTL + PNG y GLB para visores web.
   Ahora el color va en los vértices (PLY, OBJ), así que si se simplifica mucho la malla se pierde color. Con una
   textura, la malla puede quedarse en pocos triángulos y conservar el color de toda la nube. Plan: desplegar la malla
   en un plano (parametrización de PyMeshLab), pintar en la imagen el color de la nube completa y, con Dot3D,
