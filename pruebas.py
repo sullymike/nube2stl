@@ -77,6 +77,18 @@ def apart(test):
     return True
 
 
+def qt_apart(test):
+    """Lo contrario de apart: una prueba que crea una aplicación Qt no puede ir después de cargar pymeshlab (trae
+    sus propias librerías de Qt y Qt ya no encuentra sus complementos). Si ya está cargado, la prueba se repite sola
+    en un proceso nuevo. Devuelve True si se ha hecho así."""
+    if 'pymeshlab' not in sys.modules:
+        return False
+    name = f'{type(test).__name__}.{test._testMethodName}'
+    r = subprocess.run([sys.executable, os.path.abspath(__file__), name], capture_output=True, text=True)
+    test.assertEqual(r.returncode, 0, r.stderr[-3000:])
+    return True
+
+
 def write_dp(path, frames, scene=None, size=(160, 120)):
     """Escaneo de Dot3D (.dp) sintético, con la estructura que lee dot3d.py: firma, registros (número de fotogramas,
     matriz de la escena, texto), miniatura PNG, un bloque sin descifrar y, por fotograma, cabecera (1000, pose
@@ -590,6 +602,38 @@ class UltimaCarpeta(unittest.TestCase):
                         os.environ.pop(k, None)
                     else:
                         os.environ[k] = v
+
+
+class GuardarFormato(unittest.TestCase):
+    def test_cambiar_de_formato_cambia_la_extension(self):
+        """En el cuadro de guardar la malla, al elegir otro formato el nombre cambia de extensión, y si no tiene, se le
+        pone. En Linux es el cuadro de Qt (el de GTK no la cambiaba)."""
+        if qt_apart(self):
+            return
+        from PyQt5.QtWidgets import QApplication, QComboBox, QLineEdit
+        self.app = QApplication.instance() or QApplication([])
+        import nube2stl
+        dlg = nube2stl.save_format_dialog(None, 'Guardar', '/tmp/mural_1a1.ply', 'ply')
+        if sys.platform.startswith('linux'):
+            self.assertTrue(dlg.testOption(dlg.DontUseNativeDialog))
+        dlg.setOption(dlg.DontUseNativeDialog, True)
+        edit, combo = dlg.findChild(QLineEdit, 'fileNameEdit'), dlg.findChild(QComboBox, 'fileTypeCombo')
+        self.assertEqual(edit.text(), 'mural_1a1.ply')
+
+        def pick(kind):
+            i = next(i for i in range(combo.count()) if relief.FORMATS.get(combo.itemText(i)) == kind)
+            combo.setCurrentIndex(i)
+            combo.activated[int].emit(i)                   # lo que emite el desplegable al elegir con el ratón
+            combo.activated[str].emit(combo.itemText(i))
+        pick('glb')
+        self.assertEqual(edit.text(), 'mural_1a1.glb')
+        pick('stl')
+        self.assertEqual(edit.text(), 'mural_1a1.stl')
+        pick('obj')
+        self.assertEqual(edit.text(), 'mural_1a1.obj')
+        edit.setText('sin_extension')
+        pick('3mf')
+        self.assertEqual(edit.text(), 'sin_extension.3mf')
 
 
 class Ficha(unittest.TestCase):

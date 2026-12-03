@@ -9,6 +9,8 @@ GITHUB_REPO = 'sullymike/nube2stl'
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
     ('0.28.1', 'diciembre 2026', [
+        'Guardar la malla: al cambiar de formato, el nombre cambia de extensión (mural.ply → mural.glb). En Linux '
+        'se usa el cuadro de Qt: el de GTK (XFCE, GNOME) no la cambiaba. Los cuadros de Qt, en español',
         'Malla 3D: casilla «Textura» (y tecla T) para ver la malla con la imagen del escaneo o sin ella',
         'Abrir: el cuadro empieza en la carpeta de la última nube abierta (también el del lote y el de cargar '
         'ajustes), no en la carpeta desde la que se lanzó el programa',

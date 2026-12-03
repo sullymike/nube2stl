@@ -963,6 +963,36 @@ def remember_dir(path):
         pass
 
 
+def save_format_dialog(parent, title, default_name, prefer=None):
+    """Cuadro de guardar una malla con su lista de formatos. Al cambiar de formato, el nombre cambia de extensión
+    (mural.ply → mural.glb; sin extensión, se le pone). En Linux, el cuadro de Qt: el de GTK (el que sale en XFCE o
+    GNOME) no cambia la extensión al cambiar el filtro y no deja leer el nombre mientras está abierto. En Windows y
+    macOS, el nativo, que ya la cambia."""
+    dlg = QFileDialog(parent, title, os.path.dirname(default_name) or last_dir(), ';;'.join(relief.FORMATS))
+    dlg.setAcceptMode(QFileDialog.AcceptSave)
+    if sys.platform.startswith('linux'):
+        dlg.setOption(QFileDialog.DontUseNativeDialog, True)
+    first = next((f for f, k in relief.FORMATS.items() if k == prefer), '')
+    if first:
+        dlg.selectNameFilter(first)
+    dlg.setDefaultSuffix(relief.EXT[relief.FORMATS.get(first, 'stl')][1:])
+    dlg.selectFile(os.path.basename(default_name))
+    def on_filter(f):
+        ext = relief.EXT[relief.FORMATS.get(f, 'stl')]
+        dlg.setDefaultSuffix(ext[1:])
+        edit = dlg.findChild(QLineEdit, 'fileNameEdit')     # cuadro de Qt (en Linux); el nativo no lo tiene
+        name = edit.text() if edit is not None else os.path.basename((dlg.selectedFiles() or [''])[0])
+        stem, old = os.path.splitext(name)
+        if not name or old.lower() == ext:
+            return
+        if edit is not None:
+            edit.setText(stem + ext)
+        else:
+            dlg.selectFile(stem + ext)
+    dlg.filterSelected.connect(on_filter)
+    return dlg
+
+
 def batch_task(paths, outdir, prm, kind, job, pdf, reg, log):
     """Lote: cada nube con los mismos ajustes (en el proceso aparte, como «Generar»), su malla, su ficha PDF si se
     pide y una fila en lote_resumen.csv (se reescribe tras cada fichero: si se corta, lo hecho queda anotado)."""
@@ -4376,11 +4406,10 @@ class MainWindow(QMainWindow):
             return vv, ff
 
     def _ask_format(self, title, default_name, prefer=None):
-        filt = ';;'.join(relief.FORMATS)
-        first = next((f for f, k in relief.FORMATS.items() if k == prefer), '')
-        path, sel = QFileDialog.getSaveFileName(self, title, default_name, filt, first)
-        if not path:
+        dlg = save_format_dialog(self, title, default_name, prefer)
+        if not dlg.exec_() or not dlg.selectedFiles():
             return None, None
+        path, sel = dlg.selectedFiles()[0], dlg.selectedNameFilter()
         kind = relief.FORMATS.get(sel, 'stl')
         ext = relief.EXT[kind]
         if not path.lower().endswith(ext):
@@ -4508,12 +4537,24 @@ class MainWindow(QMainWindow):
                                                          f'{outdir}\n\nResumen: lote_resumen.csv')))
 
 
+def install_qt_spanish(app):
+    """Textos propios de Qt en español (botones y etiquetas de los cuadros de abrir y guardar: «Guardar», «Nombre
+    del archivo», «Tipo»…). Si la traducción no está (algunas instalaciones), se quedan en inglés."""
+    from PyQt5.QtCore import QLibraryInfo, QTranslator
+    tr = QTranslator(app)
+    if tr.load('qtbase_es', QLibraryInfo.location(QLibraryInfo.TranslationsPath)):
+        app.installTranslator(tr)
+        app._qt_es = tr                  # que no se libere
+    return tr
+
+
 def main():
     # visores 3D en varias ventanas (la de unir nubes): pyqtgraph compila cada shader una vez, y solo vale en todos
     # si los contextos OpenGL se comparten
     QApplication.setAttribute(Qt.AA_ShareOpenGLContexts)
     app = QApplication(sys.argv)
     app.setStyle('Fusion')               # base neutra para que la hoja de estilos se vea igual en cualquier escritorio
+    install_qt_spanish(app)
     app.setApplicationName('nube2stl')
     app.setApplicationVersion(__version__)
     app.setWindowIcon(QIcon(LOGO))       # icono de todas las ventanas (y de la barra de tareas)
