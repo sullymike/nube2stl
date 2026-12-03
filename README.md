@@ -1,15 +1,130 @@
-# nube2stl
+<p align="center">
+  <img src="iconos/logo.png" width="110" alt="">
+</p>
 
-De la nube de puntos de un relieve (una piedra, una lápida, un friso, un fragmento) a una pieza **imprimible en 3D**.
+<h1 align="center">nube2stl</h1>
 
-nube2stl lee nubes PLY, XYZ, PTS, CSV, LAS/LAZ, E57 y escaneos de Dot3D (.dp) (y mallas OBJ/STL). Ajusta el plano de la cara y hace la superficie,
-como mapa de alturas o con Poisson para objetos enteros. Después la cierra con paredes y base y la deja a la medida y la
-resolución de tu impresora. Guarda STL, 3MF, OBJ o PLY, y también una ficha PDF de la pieza.
+<p align="center">
+  <b>De la nube de puntos de un escaneo a una pieza lista para imprimir en 3D.</b><br>
+  Lápidas, relieves, frisos, columnas, grabados sobre roca, vasijas, fragmentos de cerámica, salas y terrenos.
+</p>
 
-Tiene ventana (PyQt5) y línea de comandos. La ayuda completa está dentro del programa (tecla **F1**) y en
-[`ayuda.html`](ayuda.html).
+<p align="center">
+  <a href="https://github.com/sullymike/nube2stl/releases/latest"><img src="https://img.shields.io/github/v/release/sullymike/nube2stl?label=versi%C3%B3n&color=e8742b" alt="Versión"></a>
+  <a href="https://github.com/sullymike/nube2stl/releases"><img src="https://img.shields.io/github/downloads/sullymike/nube2stl/total?label=descargas&color=2f6f86" alt="Descargas"></a>
+  <a href="https://github.com/sullymike/nube2stl/actions/workflows/pruebas.yml"><img src="https://github.com/sullymike/nube2stl/actions/workflows/pruebas.yml/badge.svg" alt="Pruebas"></a>
+  <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-informational" alt="Windows, Linux y macOS">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-Apache%202.0-lightgrey" alt="Licencia Apache 2.0"></a>
+</p>
 
-## Instalar
+<p align="center">
+  <a href="https://github.com/sullymike/nube2stl/releases/latest"><b>⬇ Descargar</b></a> ·
+  <a href="#qué-hace">Qué hace</a> ·
+  <a href="#ejemplos">Ejemplos</a> ·
+  <a href="#cómo-se-usa">Cómo se usa</a> ·
+  <a href="ayuda.html">Ayuda completa</a>
+</p>
+
+<p align="center">
+  <img src="docs/img/ventana.jpg" alt="Ventana de nube2stl con una vasija reconstruida en la pestaña Malla 3D">
+</p>
+
+Escaneas una pieza con el móvil, un escáner de mano o fotogrametría y obtienes una **nube de puntos**: millones de
+puntos sueltos, a veces con huecos, ruido y sin fondo. Con eso no se puede imprimir. **nube2stl** la convierte en una
+**malla cerrada**, con base y paredes, a la medida y la resolución de tu impresora. También hace copias a tamaño real
+(para fresar, para un visor web…) sin pensar en ninguna impresora.
+
+Está pensado para **patrimonio, arqueología y museos**, pero vale para cualquier objeto escaneado. Todo se hace en tu
+ordenador, sin conexión y sin enviar nada a ningún sitio.
+
+## Qué hace
+
+- **Lee casi cualquier escaneo:** nubes PLY, XYZ, PTS, CSV y TXT, LiDAR LAS/LAZ, E57, escaneos de Dot3D (`.dp`) y
+  mallas OBJ y STL. Con millones de puntos: calcula antes cuánta memoria va a hacer falta.
+- **Propone el tipo de pieza** mirando la forma de la nube, y un **asistente** te lleva paso a paso.
+- **Ocho maneras de reconstruir**, una para cada caso (ver [la tabla](#qué-puedes-escanear)).
+- **Orienta la pieza:** busca el plano de la cara y cuadra el giro con los renglones de una inscripción.
+- **La deja a la medida de tu impresora:** tamaño o escala (1:10, 1:20…), boquilla y altura de capa. Avisa si el
+  relieve va a quedar en pocas capas y puede **realzar lo pequeño** (letras gastadas) sin deformar el resto.
+- **Mapa de desviación:** cuánto se parece la pieza al escaneo, en milímetros, punto a punto.
+- **Acabados:** base, marco, rótulo grabado con el nombre y la escala, molde (negativo) y piezas huecas para ahorrar
+  material.
+- **Color e imagen del escaneo:** guarda el OBJ con la foto del escaneo como textura, y el GLB para visores web.
+- **Une varias nubes** (dos tandas de escaneo, la base aparte) y **compara dos escaneos** de la misma pieza para ver
+  el deterioro.
+- **Ficha PDF** de cada pieza y un **registro** con los ajustes usados, para poder repetirla igual.
+- **Muchas nubes de una vez**, con un resumen en CSV, y línea de comandos para automatizar.
+
+## Ejemplos
+
+Estos ejemplos vienen dentro del programa (*Ayuda › Abrir un ejemplo*), así que puedes probarlo sin tener ningún
+escaneo. A la izquierda, la nube de puntos; a la derecha, lo que sale.
+
+**Vasija completa** (*Objeto*): escaneada por todos los lados menos el fondo, sale cerrada y con su color.
+
+<p align="center"><img src="docs/img/vasija.jpg" alt="Nube de puntos de una vasija y la malla cerrada con su color"></p>
+
+**Terreno con un muro y un arco** (*Terreno*): 20 × 10 m de fotogrametría aérea, como maqueta cerrada con el arco
+pasante.
+
+<p align="center"><img src="docs/img/terreno.jpg" alt="Nube de un terreno con un muro y la maqueta cerrada"></p>
+
+**Inscripción en una columna** (*Curvo*): el fuste se desenrolla y las letras quedan en una placa plana, con los
+milímetros reales a lo largo del arco.
+
+<p align="center"><img src="docs/img/columna.jpg" alt="Nube de media columna con letras y el relieve desenrollado"></p>
+
+## Qué puedes escanear
+
+| Tipo de pieza | Para qué | Cómo lo hace |
+|---|---|---|
+| **Relieve** | Lápidas, frisos, placas, fachadas | Mapa de alturas de la cara, cerrado con paredes y base |
+| **Curvo** | Columnas, miliarios, aras, vasijas | Ajusta un cilindro, un cono o una superficie de revolución y la desenrolla |
+| **Grabado** | Petroglifos, grafitos, icnitas | Quita la forma de la roca para que el grabado no se pierda |
+| **Bloque** | Sillares, esquinas de friso | La cara y lo que se ve de los laterales; las esquinas, cara por cara |
+| **Objeto** | Estatuas, vasijas, capiteles | Reconstrucción completa (Poisson), cortada por abajo para que apoye |
+| **Fragmento** | Bordes y panzas de cerámica a torno | Busca el eje y reconstruye la pieza entera o saca su perfil |
+| **Interior** | Salas, cuevas, cisternas | Maqueta en corte, como una casa de muñecas, o el hueco como sólido |
+| **Terreno** | Yacimientos, ruinas, LiDAR aéreo | Maqueta cerrada hasta una base plana |
+
+## Descargar
+
+Ve a la **[última versión](https://github.com/sullymike/nube2stl/releases/latest)** y, en *Assets*, baja el fichero
+de tu sistema. No hace falta instalar Python.
+
+| Sistema | Para instalar | Sin instalar |
+|---|---|---|
+| Windows 10 u 11 (64 bits) | `…-windows-x64-instalador.exe` | `…-windows-x64-portatil.zip` |
+| Linux x86_64 (Ubuntu 22.04+) | `nube2stl_…_amd64.deb` | `…-linux-x86_64.AppImage` o `.tar.gz` |
+| macOS Apple Silicon (M1…) | `…-macos-arm64.dmg` | `…-macos-arm64.zip` |
+| macOS Intel | `…-macos-x86_64.dmg` | `…-macos-x86_64.zip` |
+
+Los ejecutables no están firmados. En Windows, si sale el aviso azul: *Más información › Ejecutar de todas formas*.
+En macOS, la primera vez: clic derecho › *Abrir*.
+
+El programa avisa cuando hay una versión nueva y se actualiza desde *Ayuda › Buscar actualizaciones*.
+
+## Cómo se usa
+
+La barra de pasos de arriba de la ventana marca por dónde vas:
+
+1. **Abrir** la nube.
+2. **Revisar la nube:** quitar puntos sueltos y recortar lo que sobra (suelo, trípode, otras piezas).
+3. **Tipo y tamaño:** qué has escaneado, y a qué tamaño o escala la quieres.
+4. **Orientar:** qué va arriba y desde dónde se mira.
+5. **Vista previa:** una versión rápida para ver si va bien.
+6. **Generar** la pieza definitiva y mirar el mapa de desviación.
+7. **Guardar** en STL, 3MF, OBJ, PLY o GLB, con su ficha PDF si quieres.
+
+La ayuda completa, con ejemplos de cómo cambia la pieza con cada parámetro, está dentro del programa (tecla
+**F1**) y en [`ayuda.html`](ayuda.html).
+
+---
+
+## Para desarrolladores
+
+<details>
+<summary><b>Instalar desde el código</b></summary>
 
 Hace falta **Python 3.10, 3.11 o 3.12**, porque Open3D aún no existe para versiones más nuevas. También hace falta
 **git**, para poder actualizar con un clic.
@@ -31,9 +146,12 @@ Para abrirlo:
 - **Linux:** `python3 nube2stl.py`, que usa `.venv` solo.
 - **Windows:** doble clic en `abrir_nube2stl.bat`. También puedes arrastrar un `.ply` encima del fichero.
 
-Si no tienes git, descarga la última versión desde **Releases**, en *Source code (zip)*, descomprímela e instálala igual.
+Si no tienes git, descarga *Source code (zip)* de la última versión, descomprímela e instálala igual.
 
-## Actualizar
+</details>
+
+<details>
+<summary><b>Actualizar</b></summary>
 
 Al abrirse, el programa mira en GitHub si hay una versión nueva, como mucho una vez al día. Si la hay, lo avisa en la
 barra de estado. **Ayuda › Buscar actualizaciones…** enseña las novedades y la instala:
@@ -53,24 +171,34 @@ git pull                                      # lo mismo, a mano, si lo instalas
 
 A GitHub solo se le pregunta por la última versión; no se envía nada del usuario.
 
-## Línea de comandos
+</details>
+
+<details>
+<summary><b>Línea de comandos</b></summary>
 
 ```sh
 python3 nube2stl.py --cli entrada.ply salida.stl --ajustes mis_ajustes.json
 python3 consola.py --help
 ```
 
-## Pruebas
+</details>
+
+<details>
+<summary><b>Pruebas</b></summary>
 
 ```sh
-.venv/bin/python pruebas.py            # todas (un par de minutos)
+.venv/bin/python pruebas.py            # todas (unos minutos)
 .venv/bin/python pruebas.py rapidas    # sin las reconstrucciones 3D largas
 ```
 
 Las pruebas hacen sus propios datos sintéticos, así que no hace falta ninguna nube real. También sirven de ejemplo de
-uso de cada parte del programa. En GitHub las pruebas rápidas se lanzan solas en cada envío (`.github/workflows/pruebas.yml`).
+uso de cada parte del programa. En GitHub las pruebas rápidas se lanzan solas en cada envío
+(`.github/workflows/pruebas.yml`).
 
-## Publicar una versión nueva
+</details>
+
+<details>
+<summary><b>Publicar una versión nueva</b></summary>
 
 1. Sube `__version__` en `version.py` y añade sus novedades al principio de `HISTORY`.
 2. Confirma y sube los cambios, y luego la etiqueta:
@@ -82,27 +210,15 @@ uso de cada parte del programa. En GitHub las pruebas rápidas se lanzan solas e
    git push origin v0.21.0
    ```
 
-3. GitHub publica la versión (*release*) con las novedades de `HISTORY` (`.github/workflows/publicar.yml`). La etiqueta
-   tiene que coincidir con `version.py`. Esa versión es la que encuentra «Buscar actualizaciones» en los equipos donde
-   está instalado. Después construye los ejecutables e instaladores de Linux, Windows y macOS y los añade a la versión
-   (tarda unos 30 minutos).
+3. GitHub publica la versión (*release*) con las novedades de `HISTORY` (`.github/workflows/publicar.yml`). La
+   etiqueta tiene que coincidir con `version.py`. Esa versión es la que encuentra «Buscar actualizaciones» en los
+   equipos donde está instalado. Después construye los ejecutables e instaladores de Linux, Windows y macOS y los
+   añade a la versión, en unos 30 minutos (`.github/workflows/construir.yml`, con los guiones de `empaquetar/`).
+   También se puede lanzar a mano en *Actions › construir*. En un equipo propio: `construir_windows.bat`,
+   `construir_linux.sh` o, en macOS, `pyinstaller nube2stl.spec`.
 
-## Ejecutables e instaladores
-
-Cada versión publicada trae el programa listo para usar, sin Python, en *Releases › Assets*:
-
-| Sistema | Para instalar | Sin instalar |
-|---|---|---|
-| Windows 10 u 11 (64 bits) | `…-windows-x64-instalador.exe` | `…-windows-x64-portatil.zip` |
-| Linux x86_64 (Ubuntu 22.04+) | `nube2stl_…_amd64.deb` | `…-linux-x86_64.AppImage` o `.tar.gz` |
-| macOS Apple Silicon | `…-macos-arm64.dmg` | `…-macos-arm64.zip` |
-| macOS Intel | `…-macos-x86_64.dmg` | `…-macos-x86_64.zip` |
-
-No están firmados: en Windows, *Más información › Ejecutar de todas formas*; en macOS, la primera vez clic derecho ›
-*Abrir*. Los hace GitHub al publicar una versión (`.github/workflows/construir.yml`, con los guiones de
-`empaquetar/`), después de comprobar cada ejecutable; también se puede lanzar a mano en *Actions › construir*. En un
-equipo propio: `construir_windows.bat`, `construir_linux.sh` o, en macOS, `pyinstaller nube2stl.spec`.
+</details>
 
 ---
 
-Creado por Jorge Sánchez · 2026 · Licencia [Apache 2.0](LICENSE)
+<p align="center">Creado por Jorge Sánchez · 2026 · Licencia <a href="LICENSE">Apache 2.0</a></p>
