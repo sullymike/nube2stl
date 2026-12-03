@@ -9,6 +9,8 @@ GITHUB_REPO = 'sullymike/nube2stl'
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
     ('0.28.1', 'diciembre 2026', [
+        'Abrir: el cuadro empieza en la carpeta de la última nube abierta (también el del lote y el de cargar '
+        'ajustes), no en la carpeta desde la que se lanzó el programa',
         'Copia sin impresora: la base que se propone es el 2 % del lado mayor (90 mm en un mural de 4,5 m; antes '
         '25 mm) y se pone también al abrir una nube con ese destino ya elegido (antes se quedaba la de impresión, '
         '3 mm). Orientar ya no habla del lado mayor de impresión, sino de la escala de la copia',

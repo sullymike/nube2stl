@@ -945,6 +945,24 @@ def save_task(path, res, kind, reg, log):
 
 
 
+def last_dir():
+    """Carpeta donde se abrió la última nube (config.json, «ultima_carpeta»): los cuadros de abrir empiezan ahí. Si
+    ya no existe, la carpeta personal."""
+    import registro
+    d = registro.load_config().get('ultima_carpeta')
+    return d if d and os.path.isdir(d) else os.path.expanduser('~')
+
+
+def remember_dir(path):
+    """Guarda la carpeta de path para la próxima vez (last_dir)."""
+    import registro
+    d = os.path.dirname(os.path.abspath(path)) if os.path.isfile(path) else os.path.abspath(path)
+    try:
+        registro.save_config(ultima_carpeta=d)
+    except OSError:                       # sin poder escribir la configuración: no es grave
+        pass
+
+
 def batch_task(paths, outdir, prm, kind, job, pdf, reg, log):
     """Lote: cada nube con los mismos ajustes (en el proceso aparte, como «Generar»), su malla, su ficha PDF si se
     pide y una fila en lote_resumen.csv (se reescribe tras cada fichero: si se corta, lo hecho queda anotado)."""
@@ -1085,17 +1103,21 @@ class BatchDialog(QDialog):
 
     def pick_files(self):
         import entrada
-        paths, _ = QFileDialog.getOpenFileNames(self, 'Nubes a procesar', os.getcwd(), entrada.OPEN_FILTER)
+        paths, _ = QFileDialog.getOpenFileNames(self, 'Nubes a procesar', last_dir(), entrada.OPEN_FILTER)
+        if paths:
+            remember_dir(paths[0])
         if paths:
             self._set(paths)
 
     def pick_dir(self):
-        d = QFileDialog.getExistingDirectory(self, 'Carpeta con nubes', os.getcwd())
+        d = QFileDialog.getExistingDirectory(self, 'Carpeta con nubes', last_dir())
+        if d:
+            remember_dir(d)
         if d:
             self._set([os.path.join(d, f) for f in os.listdir(d) if os.path.splitext(f)[1].lower() in self.exts])
 
     def pick_out(self):
-        d = QFileDialog.getExistingDirectory(self, 'Carpeta de salida', self.out.text() or os.getcwd())
+        d = QFileDialog.getExistingDirectory(self, 'Carpeta de salida', self.out.text() or last_dir())
         if d:
             self.out.setText(d)
 
@@ -2833,7 +2855,7 @@ class MainWindow(QMainWindow):
             self.widgets['corner'].setChecked(True)
 
     def load_params(self):
-        path, _ = QFileDialog.getOpenFileName(self, 'Cargar ajustes', os.getcwd(), 'Ajustes (*.json)')
+        path, _ = QFileDialog.getOpenFileName(self, 'Cargar ajustes', last_dir(), 'Ajustes (*.json)')
         if path:
             self.load_params_file(path)
 
@@ -2989,8 +3011,9 @@ class MainWindow(QMainWindow):
     # ---------- acciones
     def open_file(self):
         import entrada
-        path, _ = QFileDialog.getOpenFileName(self, 'Abrir nube de puntos', os.getcwd(), entrada.OPEN_FILTER)
+        path, _ = QFileDialog.getOpenFileName(self, 'Abrir nube de puntos', last_dir(), entrada.OPEN_FILTER)
         if path:
+            remember_dir(path)
             self.job = None
             self.keep_groups = []                 # los grupos elegidos y los recortes eran de la nube anterior
             self._clear_marks_quiet()
@@ -4515,6 +4538,7 @@ def main():
                 app.quit()
             QTimer.singleShot(3000, done)
         if len(sys.argv) > 1 and os.path.isfile(sys.argv[1]):
+            remember_dir(sys.argv[1])
             w.start(load_task, (sys.argv[1], w.params()), w.on_loaded)
     # la portada se ve al menos 1,5 s (un clic la cierra antes)
     QTimer.singleShot(max(0, int(1500 - (time.time() - t0) * 1000)) if splash else 0, ready)

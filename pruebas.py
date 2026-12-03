@@ -568,6 +568,30 @@ class GLB(unittest.TestCase):
                 self.assertEqual(g['images'][0]['mimeType'], 'image/jpeg')
 
 
+class UltimaCarpeta(unittest.TestCase):
+    def test_recuerda_la_carpeta_de_la_ultima_nube(self):
+        """Al abrir una nube se guarda su carpeta (config.json) y el siguiente «Abrir» empieza ahí; si la carpeta ya
+        no existe, en la personal."""
+        import tempfile
+        import nube2stl
+        old = os.environ.get('XDG_CONFIG_HOME'), os.environ.get('APPDATA')
+        with tempfile.TemporaryDirectory() as cfg, tempfile.TemporaryDirectory() as d:
+            os.environ['XDG_CONFIG_HOME'] = os.environ['APPDATA'] = cfg
+            try:
+                nube = os.path.join(d, 'muro.ply')
+                open(nube, 'w').close()
+                nube2stl.remember_dir(nube)
+                self.assertEqual(nube2stl.last_dir(), os.path.abspath(d))
+                nube2stl.remember_dir(os.path.join(d, 'no_existe'))
+                self.assertEqual(nube2stl.last_dir(), os.path.expanduser('~'))
+            finally:
+                for k, v in zip(('XDG_CONFIG_HOME', 'APPDATA'), old):
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+
+
 class Ficha(unittest.TestCase):
     def test_pdf(self):
         import ficha
