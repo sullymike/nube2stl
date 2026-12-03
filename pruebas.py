@@ -403,6 +403,25 @@ class Acabado(unittest.TestCase):
         self.assertLess(out.volume, r.volume)
         self.assertGreater(out.volume, r.volume * 0.97)
 
+    def test_rotulo_en_una_base_grande_y_con_color(self):
+        """Base de 4 × 2,5 m (copia a 1:1 de un mural): el sitio se busca en una rejilla de como mucho 1,5 millones de
+        celdas (a 0,15 mm eran 444 millones: 24 GB, y casi vacía, así que «no cabía»). Las letras, a 0,15 mm. Y la
+        pieza conserva su color (la resta reordena los vértices y antes lo perdía)."""
+        import acabado
+        r = box_result(40, 25, 3)
+        r.verts = r.verts * [100, 100, 1]                          # 4000 × 2500 × 3 mm
+        r.volume = relief._volume(r.verts, r.tris)
+        r.vcolors = np.tile(np.array([[200, 120, 40]], np.uint8), (len(r.verts), 1))
+        self.assertLessEqual(np.prod(np.ptp(r.verts[:, :2], 0)) / acabado.foot_step(r.verts) ** 2, 1.5e6 + 1)
+        msgs = []
+        out = acabado.apply(r, relief.Params(label='UAM'), msgs.append)
+        self.assertTrue(any('grabado' in m for m in msgs), msgs)
+        self.assertEqual(out.bad_edges, 0)
+        self.assertLess(out.volume, r.volume)
+        self.assertIsNotNone(out.vcolors)
+        top = out.verts[:, 2] > 2.9
+        self.assertTrue((out.vcolors[top] == [200, 120, 40]).all())
+
     def test_escala_en_el_rotulo(self):
         """Con la escala fijada (Escala 1:N) y para imprimir, el rótulo lleva debajo «Escala 1:N»; solo eso si no hay
         texto, sin repetirla si ya está y nada en una copia sin impresora, sin escala fijada o con la casilla quitada."""

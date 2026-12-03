@@ -184,7 +184,7 @@ def base_footprint(V, F, g):
     if not sel.any():
         return None, None
     import entrada
-    P, _, _ = entrada.sample_mesh(V, F[sel], n=int(min(4e6, max(1e4, 4 * (a2[sel].sum() / 2) / g ** 2))))
+    P, _, _ = entrada.sample_mesh(V, F[sel], n=int(min(8e6, max(1e4, 4 * (a2[sel].sum() / 2) / g ** 2))))
     lo = P[:, :2].min(0) - g
     ij = np.floor((P[:, :2] - lo) / g).astype(int)
     m = np.zeros(ij.max(0) + 2, bool)
@@ -193,8 +193,21 @@ def base_footprint(V, F, g):
     return m.T, lo                                 # filas = y
 
 
-def place_label(foot, lo, g, text, size, avoid, log):
-    """Busca dónde cabe el rótulo: (máscara del texto en la rejilla, fila, columna) o None."""
+LABEL_PX = 0.15                   # píxel de las letras que se recortan (mm de la pieza)
+FOOT_CELLS = 1_500_000            # rejilla para buscar sitio al rótulo: como mucho tantas celdas
+
+
+def foot_step(V):
+    """Paso de la rejilla donde se busca sitio al rótulo: LABEL_PX en piezas pequeñas; en las grandes, el que da
+    FOOT_CELLS celdas. A 0,15 mm, una base de 4,5 × 2,6 m (copia a 1:1 de un mural) eran 517 millones de celdas:
+    24 GB y casi vacía (la huella se muestrea con unos millones de puntos), así que el rótulo «no cabía»."""
+    w, h = np.ptp(V[:, 0]), np.ptp(V[:, 1])
+    return max(LABEL_PX, float(np.sqrt(w * h / FOOT_CELLS)))
+
+
+def place_label(foot, lo, g, text, size, avoid, log, gt=LABEL_PX):
+    """Busca dónde cabe el rótulo en la huella foot (rejilla de paso g, origen lo). -> (máscara del texto a gt mm
+    por píxel, x0, y0 de su esquina en mm, altura de las letras) o None."""
     margin = 1.0
     free = ndimage.binary_erosion(foot, iterations=max(1, int(np.ceil(margin / g))))
     yy, xx = np.mgrid[0:foot.shape[0], 0:foot.shape[1]]
@@ -204,15 +217,15 @@ def place_label(foot, lo, g, text, size, avoid, log):
     cy, cx = np.argwhere(free).mean(0) if free.any() else (0, 0)
     sizes = [size] if size > 0 else [8, 7, 6, 5, 4, 3.5, 3, 2.5, 2]
     for h in sizes:
-        m = text_mask(text, h, g)[:, ::-1]          # en espejo: se lee mirando la base desde abajo
-        th, tw = m.shape
+        m = text_mask(text, h, gt)[:, ::-1]         # en espejo: se lee mirando la base desde abajo
+        th, tw = (int(np.ceil(k * gt / g)) + 1 for k in m.shape)          # lo que ocupa en la rejilla
         if th >= free.shape[0] or tw >= free.shape[1]:
             continue
         win = S[th:, tw:] - S[:-th, tw:] - S[th:, :-tw] + S[:-th, :-tw]
         ok = np.argwhere(win == th * tw)
         if len(ok):
             k = np.argmin(np.hypot(ok[:, 0] + th / 2 - cy, ok[:, 1] + tw / 2 - cx))
-            return m, ok[k][0], ok[k][1], h
+            return m, lo[0] + ok[k][1] * g, lo[1] + ok[k][0] * g, h
         if size > 0:
             break
     return None
@@ -246,7 +259,7 @@ def apply(r, prm, log=lambda s: None):
                     cuts.append(_cylinder(x, y, drain / 2, -1.0, zf + wall / 2 + 0.5))
     label_cut = None
     if text:
-        g = 0.15
+        g = foot_step(V)
         foot, lo = base_footprint(V, F, g)
         if foot is None:
             log('AVISO: no hay cara de apoyo plana en z = 0; no se graba el rótulo')
@@ -257,18 +270,19 @@ def apply(r, prm, log=lambda s: None):
                 log(f'AVISO: el rótulo «{text}» no cabe en la base (prueba un texto más corto o letras más '
                     f'pequeñas); no se graba')
             else:
-                m, r0, c0, h = pl
+                m, x0, y0, h = pl
+                gt = LABEL_PX
                 depth = max(0.4, min(1.0, 3 * prm.layer))
                 if cav is not None:
                     depth = min(depth, 0.45 * wall)
                 m = _no_diagonals(m)
-                Vt, Ft, _ = relief._mesh(np.zeros(m.shape), m, g, depth + 1.0)
-                Vt[:, 0] += lo[0] + c0 * g
-                Vt[:, 1] += lo[1] + r0 * g
+                Vt, Ft, _ = relief._mesh(np.zeros(m.shape), m, gt, depth + 1.0)
+                Vt[:, 0] += x0
+                Vt[:, 1] += y0
                 Vt[:, 2] -= 1.0
                 label_cut = (Vt, Ft)
                 log(f'Rótulo «{text}» grabado en la base: letras de {h:g} mm, {depth:.1f} mm de hondo, '
-                    f'{m.shape[1] * g:.0f} × {m.shape[0] * g:.0f} mm (en espejo: se lee mirando la base por debajo)')
+                    f'{m.shape[1] * gt:.0f} × {m.shape[0] * gt:.0f} mm (en espejo: se lee mirando la base por debajo)')
     if label_cut is not None:
         cuts.append(label_cut)
     # montar: exterior − (hueco ∪ agujeros ∪ letras)
@@ -306,8 +320,10 @@ def apply(r, prm, log=lambda s: None):
                ('; sin agujeros de drenaje (en resina hacen falta)' if drain <= 0 else '')))
     V2[:, 2] += z0
     vcol = None
-    if r.vcolors is not None and len(V2) >= len(r.verts) and np.allclose(V2[:len(r.verts)], r.verts):
-        vcol = np.r_[r.vcolors, np.full((len(V2) - len(r.verts), 3), 128, np.uint8)]
+    if r.vcolors is not None:      # los vértices de siempre, su color (la resta los reordena); los nuevos, gris
+        from scipy.spatial import cKDTree
+        d, j = cKDTree(np.asarray(r.verts)).query(V2, workers=-1)
+        vcol = np.where((d <= 1e-3)[:, None], r.vcolors[j], np.uint8(128)).astype(np.uint8)
     return relief.Result(V2, F2, vcol, r.grid, r.cell, r.scale, r.angle, bad, vol, r.err_mean, r.err_max,
                          r.mode, r.err_p99, r.res, xform=r.xform, hollow=r.hollow or cav is not None,
                          zclip=r.zclip, corner=r.corner, view_grid=getattr(r, 'view_grid', None))

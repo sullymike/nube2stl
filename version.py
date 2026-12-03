@@ -9,6 +9,14 @@ GITHUB_REPO = 'sullymike/nube2stl'
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
     ('0.28.1', 'diciembre 2026', [
+        'Rótulo en piezas grandes: en una copia a 1:1 de un mural (base de 4,5 × 2,6 m) el rótulo usaba 24 GB de '
+        'memoria y casi 3 minutos (la estimación decía 3,3 GB) y al final «no cabía». El sitio se buscaba en una '
+        'rejilla de 0,15 mm de toda la base: 517 millones de celdas, casi vacías. Ahora la rejilla se adapta a la '
+        'base (como mucho 1,5 millones de celdas) y las letras se siguen recortando a 0,15 mm: 2 s y 3,6 GB',
+        'Rótulo y pieza hueca: la pieza conserva su color (antes se perdía con el rótulo o el hueco, y con él la '
+        'textura)',
+        'La base vuelve a quedar plana tras simplificar (se ondulaba unas décimas de mm y el rótulo decía que no '
+        'había cara de apoyo)',
         'Copia sin impresora con color: la simplificación automática cuida también el color, no solo la forma. En '
         'un muro plano la forma permitía quedarse en muy pocos triángulos y el color de los vértices salía borroso '
         '(el mural de Dot3D con base de 300 mm: 35.000 triángulos y 1,4 MB de OBJ); ahora se para antes de que el '

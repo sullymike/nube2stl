@@ -2267,6 +2267,14 @@ def zone_on_mesh(r, verts=None):
 
 def _simplified(r, out, err):
     verts, tris, vcol = out
+    # base plana (muchos vértices justo en la z más baja): la simplificación la deja ondulada unas décimas (en el
+    # mural de Dot3D a 1:1, de −0,22 a +0,09 mm) y entonces el rótulo no encontraba cara de apoyo. Los vértices que
+    # quedan a menos del error máximo de la simplificación vuelven a su plano
+    z0 = float(r.verts[:, 2].min())
+    if (np.abs(r.verts[:, 2] - z0) < 1e-6).sum() >= 10:
+        verts = np.array(verts, copy=True)
+        snap = np.abs(verts[:, 2] - z0) < max(1e-3, min(float(err[2]), 2.0))
+        verts[snap, 2] = z0
     if r.open_edges:                                   # superficie abierta: conserva su borde, sin volumen
         e = np.sort(np.concatenate([tris[:, [0, 1]], tris[:, [1, 2]], tris[:, [2, 0]]]), 1)
         _, c = np.unique(e[:, 0].astype(np.int64) * len(verts) + e[:, 1], return_counts=True)
