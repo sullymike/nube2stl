@@ -572,6 +572,10 @@ conversor no hacía:
   a 1 cada 2, porque con 3 Poisson hacía en la losa de la prueba un globo bajo la pieza hasta el borde de su caja
   (x = −15 mm, el 10 % de margen) que quedaba como una falda abierta; en el mural, +50 MB y unos segundos.
   Prueba `Modos3D.test_3d_zona_baja_sin_cupula` (con el código antiguo, cúpula de 13,5 mm).
+  **Corregido el 03-12-2026 (0.28.1):** el frente sintético (un punto gris por celda) dejaba esa franja sin la
+  imagen en el OBJ. Ahora esas celdas conservan sus puntos reales de delante (a menos de 2 celdas del más adelantado
+  de la celda, para no traer lo que asome por detrás), subidos al fondo y con su color: 56.559 puntos en el mural;
+  triángulos grises en la cara, de 2.167 a 195.
 
 ---
 

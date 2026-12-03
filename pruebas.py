@@ -605,15 +605,17 @@ class Modos3D(unittest.TestCase):
         """Losa con una zona baja junto al borde, de menos del 5 % de la cara (como el extremo de un mural de Dot3D).
         El mapa de alturas aplana su 5 % más bajo (floor_pct); el modo 3D quitaba los puntos que quedaban debajo, la
         zona se quedaba sin frente y Poisson la cerraba con una cúpula (17 mm sobre una pared de 3 mm). Ahora esas
-        celdas llevan un frente sintético a la altura del mapa: la malla no pasa del llano. Y cerrada: con la trasera
-        sintética de 1 punto cada 3 celdas, Poisson hacía aquí un globo bajo ella que salía como una falda abierta."""
+        celdas llevan su frente aplanado a la altura del mapa: la malla no pasa del llano. Y cerrada: con la trasera
+        sintética de 1 punto cada 3 celdas, Poisson hacía aquí un globo bajo ella que salía como una falda abierta.
+        Y con el color del escaneo: el frente son sus propios puntos subidos al fondo (en 0.28.0, sintético y gris)."""
         rng = np.random.default_rng(3)
         n = 200_000
         x, y = rng.uniform(0, 300, n), rng.uniform(0, 200, n)
         low = (x < 25) & (y > 20) & (y < 110)                   # 3,75 % de la cara, 5 mm más baja, en el borde
         z = np.where(low, -5.0, 0.0) + 15 / (1 + np.exp(-(x - 150) / 8)) + rng.normal(0, 0.2, n)
         prm = relief.Params(mode='3d', view='arriba', target_len=300, units='mm', clean=False, poisson_depth=9)
-        r = relief.reconstruct(np.c_[x, y, z], prm, None, quiet)
+        rgb = np.where(low[:, None], [200, 30, 30], [30, 30, 200]).astype(np.uint8)    # la franja, roja
+        r = relief.reconstruct(np.c_[x, y, z], prm, rgb, quiet)
         self.assertEqual(r.bad_edges, 0)
         V = r.verts
         T = np.asarray(r.xform)                         # nube -> pieza: dónde quedan la franja y el llano
@@ -625,6 +627,8 @@ class Modos3D(unittest.TestCase):
         band, flat = zone(3, 22), zone(80, 140)
         self.assertGreater(band.sum(), 20)
         self.assertLess(float(V[band, 2].max()), float(V[flat, 2].max()) + 0.5)   # sin cúpula: no sube del llano
+        front = band & (V[:, 2] > V[band, 2].max() - 1)           # la cara de la franja (no la trasera)
+        self.assertGreater(np.median(r.vcolors[front, 0]), 150)    # y roja, como el escaneo (en 0.28.0, gris)
 
     def test_bloque(self):
         import desviacion

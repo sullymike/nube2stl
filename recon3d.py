@@ -45,11 +45,22 @@ def reconstruct3d(hm, prm, log=lambda s: None):
     inside = ok.copy()
     ok &= Z >= floor - 0.5 * res
     # celdas que se han quedado casi sin frente porque su superficie está por debajo del fondo (el recorte floor_pct
-    # del mapa de alturas, que allí la aplana): les falta el frente y Poisson cerraba el agujero con una cúpula (17 mm
-    # sobre una pared de 3 mm en un mural de Dot3D). Llevan un frente sintético a la altura del mapa, más abajo
-    n_all = np.bincount(r[inside] * nu + c[inside], minlength=nv * nu).reshape(nv, nu)
-    n_ok = np.bincount(r[ok] * nu + c[ok], minlength=nv * nu).reshape(nv, nu)
+    # del mapa de alturas, que allí la aplana): sin frente, Poisson cerraba el agujero con una cúpula (17 mm sobre una
+    # pared de 3 mm en un mural de Dot3D). Se quedan sus puntos de delante (a menos de 2 celdas del más adelantado de
+    # la celda: la superficie vista, no lo que asome por detrás), subidos al fondo como en el mapa de alturas y con su
+    # color (un frente sintético gris dejaba esa franja sin la imagen)
+    idx = r * nu + c
+    n_all = np.bincount(idx[inside], minlength=nv * nu).reshape(nv, nu)
+    n_ok = np.bincount(idx[ok], minlength=nv * nu).reshape(nv, nu)
     lost = mask & (n_all > 0) & (n_ok < 0.5 * n_all)
+    if lost.any():
+        cand = inside & ~ok & lost.ravel()[np.where(inside, idx, 0)]
+        zmax = np.full(nv * nu, -np.inf)
+        np.maximum.at(zmax, idx[cand], Z[cand])
+        cand[cand] = Z[cand] >= zmax[idx[cand]] - 2 * res
+        ok |= cand
+        log(f'Frente bajo el fondo: {int(lost.sum()):,} celdas ({100 * lost.sum() / mask.sum():.1f} %): '
+            f'{int(cand.sum()):,} puntos subidos al fondo, aplanados como en el mapa de alturas')
     if prm.despike > 0:      # puntos que sobresalen claramente del frente del mapa de alturas
         ok[ok] &= Z[ok] <= grid[r[ok], c[ok]] + prm.despike
     P = np.c_[X[ok], Y[ok], np.maximum(Z[ok], floor)].astype(np.float64)
@@ -86,12 +97,6 @@ def reconstruct3d(hm, prm, log=lambda s: None):
     rr, cc = rr * step, cc * step
     syn_p.append(np.c_[(cc + .5) * res, (rr + .5) * res, np.full(len(rr), zb)])
     syn_n.append(np.tile([0, 0, -1.0], (len(rr), 1)))
-    if lost.any():                                             # frente de las celdas bajo el fondo (ver arriba)
-        rr, cc = np.nonzero(lost)
-        syn_p.append(np.c_[(cc + .5) * res, (rr + .5) * res, top[rr, cc]])
-        syn_n.append(np.tile([0, 0, 1.0], (len(rr), 1)))
-        log(f'Frente bajo el fondo: {len(rr):,} celdas ({100 * len(rr) / mask.sum():.1f} %) con el frente aplanado del '
-            f'mapa de alturas')
     if outside.any():                                          # suelo plano fuera del contorno (placa rectangular)
         rr, cc = np.nonzero(outside)
         syn_p.append(np.c_[(cc + .5) * res, (rr + .5) * res, np.full(len(rr), floor)])
