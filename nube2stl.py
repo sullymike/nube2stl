@@ -4306,12 +4306,14 @@ class MainWindow(QMainWindow):
         if self.mesh_view is None:
             return
         r = self.result
-        verts, faces, dev = r.verts, r.tris, r.dev
+        verts, faces, dev, img = r.verts, r.tris, r.dev, r.vcolors
         if len(faces) > MESH_PREVIEW_TRIS:
             verts, faces = self._preview_mesh(r)
-            if dev is not None:                     # la malla ligera toma la desviación del vértice más cercano
-                from scipy.spatial import cKDTree
-                dev = dev[cKDTree(r.verts).query(verts, workers=-1)[1]]
+            if dev is not None or img is not None:  # la malla ligera toma la desviación y el color del vértice
+                from scipy.spatial import cKDTree     # más cercano
+                k = cKDTree(r.verts).query(verts, workers=-1)[1]
+                dev = dev[k] if dev is not None else None
+                img = img[k] if img is not None else None
         ctr = (verts.max(0) + verts.min(0)) / 2
         ctr[2] = 0
         dst = desviacion.stats(r)
@@ -4322,7 +4324,7 @@ class MainWindow(QMainWindow):
             ztxt = zone_text(r)
         self.mesh_view.show_mesh((verts - ctr).astype(np.float32), faces, smooth=r.mode in ('objeto', 'bloque'),
                                  dev=dev, dev_auto=desviacion.auto_limit(r), dev_text=txt, scale=r.scale,
-                                 zone=zone, zone_text=ztxt)
+                                 zone=zone, zone_text=ztxt, image=img)
 
     @staticmethod
     def _preview_mesh(r):

@@ -13,6 +13,8 @@ HISTORY = [
         'un muro plano la forma permitía quedarse en muy pocos triángulos y el color de los vértices salía borroso '
         '(el mural de Dot3D con base de 300 mm: 35.000 triángulos y 1,4 MB de OBJ); ahora se para antes de que el '
         'color pierda más de 10 niveles en el 90 % de la superficie (280.000 triángulos, 12 MB)',
+        'Malla 3D: color «imagen», la malla con el color del escaneo encima, tal como irá en el OBJ, PLY o 3MF. '
+        'Se elige solo si la nube tiene color',
         'Socavados (método 3D): la zona más baja de la cara, que se aplana a la altura del fondo, conserva el color '
         'del escaneo. Desde la 0.28.0 salía gris: en vez de sus puntos llevaba un frente sintético sin color; ahora '
         'lleva sus propios puntos de delante, subidos al fondo',
