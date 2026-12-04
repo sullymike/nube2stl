@@ -11,8 +11,8 @@ authors:
     given-names: "Jorge"
     affiliation: "Universidad Autónoma de Madrid, Dpto. de Química Física Aplicada (MATELEC)"
 orcid: "https://orcid.org/0000-0001-9269-7180"
-version: "0.28.1"
-date-released: "2026-12-03"
+version: "0.28.2"
+date-released: "2026-12-04"
 license: Apache-2.0
 repository-code: "https://github.com/sullymike/nube2stl"
 url: "https://matelec.qfa.uam.es/es/nube2stl/"

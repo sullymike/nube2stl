@@ -1,6 +1,6 @@
 """Versión, autoría e historial de cambios de nube2stl."""
 
-__version__ = '0.28.1'
+__version__ = '0.28.2'
 AUTHOR = 'Jorge Sánchez'
 YEAR = '2026'
 # repositorio de GitHub donde se publican las versiones («usuario/nube2stl»); '' = aún sin publicar
@@ -8,6 +8,11 @@ GITHUB_REPO = 'sullymike/nube2stl'
 
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
+    ('0.28.2', 'diciembre 2026', [
+        'Sin cambios en el programa: es la 0.28.1 archivada en Zenodo, con DOI, para poder citarla',
+        'Datos de la cita en CITATION.cff (GitHub: «Cite this repository»), web del programa en '
+        'matelec.qfa.uam.es/es/nube2stl/ con un vídeo de cómo se usa',
+    ]),
     ('0.28.1', 'diciembre 2026', [
         'Guardar la malla: al cambiar de formato, el nombre cambia de extensión (mural.ply → mural.glb). En Linux '
         'se usa el cuadro de Qt: el de GTK (XFCE, GNOME) no la cambiaba. Los cuadros de Qt, en español',
