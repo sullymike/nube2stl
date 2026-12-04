@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/ventana.jpg" alt="Ventana de nube2stl con una vasija reconstruida en la pestaña Malla 3D">
+  <img src="docs/img/ventana.jpg" alt="Ventana de nube2stl con la réplica de un mural en la pestaña Malla 3D">
 </p>
 
 Escaneas una pieza con el móvil, un escáner de mano o fotogrametría y obtienes una **nube de puntos**: millones de
@@ -57,22 +57,24 @@ ordenador, sin conexión y sin enviar nada a ningún sitio.
 
 ## Ejemplos
 
-Estos ejemplos vienen dentro del programa (*Ayuda › Abrir un ejemplo*), así que puedes probarlo sin tener ningún
-escaneo. A la izquierda, la nube de puntos; a la derecha, lo que sale.
+Dos escaneos reales. A la izquierda, la nube de puntos; a la derecha, lo que sale.
 
-**Vasija completa** (*Objeto*): escaneada por todos los lados menos el fondo, sale cerrada y con su color.
+**Mural de hormigón** (escaneo de Dot3D, 1,9 millones de puntos, unos 4,5 × 2,6 m): réplica a escala 1:15, de
+30 cm de ancho, con la imagen del escaneo encima.
 
-<p align="center"><img src="docs/img/vasija.jpg" alt="Nube de puntos de una vasija y la malla cerrada con su color"></p>
+<p align="center"><img src="docs/img/mural.jpg" alt="Nube de puntos de un mural y la réplica con su color"></p>
 
-**Terreno con un muro y un arco** (*Terreno*): 20 × 10 m de fotogrametría aérea, como maqueta cerrada con el arco
-pasante.
+La misma pieza sin color, para ver la forma, y el relieve sombreado visto de frente:
 
-<p align="center"><img src="docs/img/terreno.jpg" alt="Nube de un terreno con un muro y la maqueta cerrada"></p>
+<p align="center"><img src="docs/img/mural_forma.jpg" alt="La réplica del mural en color piedra y su relieve sombreado"></p>
 
-**Inscripción en una columna** (*Curvo*): el fuste se desenrolla y las letras quedan en una placa plana, con los
-milímetros reales a lo largo del arco.
+**Bloque con letras en los laterales** (tres escaneos unidos, 29 millones de puntos): reconstruido como objeto
+completo, a 20 cm, con las letras y los símbolos de la cara.
 
-<p align="center"><img src="docs/img/columna.jpg" alt="Nube de media columna con letras y el relieve desenrollado"></p>
+<p align="center"><img src="docs/img/laterales.jpg" alt="Nube de puntos de un bloque con letras y la pieza reconstruida"></p>
+
+El programa trae además diez ejemplos sintéticos (lápida, columna, roca con grabados, vasija, fragmento de olla,
+cisterna, terreno…) para probarlo sin tener ningún escaneo: *Ayuda › Abrir un ejemplo*.
 
 ## Qué puedes escanear
 
