@@ -15,6 +15,7 @@
   <a href="https://github.com/sullymike/nube2stl/actions/workflows/pruebas.yml"><img src="https://github.com/sullymike/nube2stl/actions/workflows/pruebas.yml/badge.svg" alt="Pruebas"></a>
   <img src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20macOS-informational" alt="Windows, Linux y macOS">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-Apache%202.0-lightgrey" alt="Licencia Apache 2.0"></a>
+  <a href="https://doi.org/10.5281/zenodo.24842255"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24842255.svg" alt="DOI 10.5281/zenodo.24842255"></a>
 </p>
 
 <p align="center">
@@ -135,6 +136,31 @@ La ayuda completa, con ejemplos de cómo cambia la pieza con cada parámetro, es
 
 ---
 
+## Cómo citar
+
+Si nube2stl te ha sido útil en un trabajo, una exposición o una publicación, cítalo con su DOI de Zenodo:
+
+> Sánchez-Marcos, J. (2026). *nube2stl: from point clouds of heritage scans to 3D-printable objects* [Software].
+> Universidad Autónoma de Madrid. https://doi.org/10.5281/zenodo.24842255
+
+```bibtex
+@software{nube2stl,
+  author    = {S{\'a}nchez-Marcos, Jorge},
+  title     = {nube2stl: from point clouds of heritage scans to 3D-printable objects},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24842255},
+  url       = {https://doi.org/10.5281/zenodo.24842255},
+  license   = {Apache-2.0}
+}
+```
+
+Ese DOI apunta siempre a la última versión. Cada versión tiene también el suyo propio, en
+[Zenodo](https://doi.org/10.5281/zenodo.24842255) (columna *Versions*), por si quieres citar la que usaste. GitHub
+da la cita en otros formatos con **Cite this repository**, a la derecha de la página (sale de `CITATION.cff`).
+
+---
+
 ## Para desarrolladores
 
 <details>
@@ -214,7 +240,8 @@ uso de cada parte del programa. En GitHub las pruebas rápidas se lanzan solas e
 <details>
 <summary><b>Publicar una versión nueva</b></summary>
 
-1. Sube `__version__` en `version.py` y añade sus novedades al principio de `HISTORY`.
+1. Sube `__version__` en `version.py` y añade sus novedades al principio de `HISTORY`. Cambia también `version` y
+   `date-released` en `CITATION.cff`.
 2. Confirma y sube los cambios, y luego la etiqueta:
 
    ```sh
@@ -230,6 +257,7 @@ uso de cada parte del programa. En GitHub las pruebas rápidas se lanzan solas e
    añade a la versión, en unos 30 minutos (`.github/workflows/construir.yml`, con los guiones de `empaquetar/`).
    También se puede lanzar a mano en *Actions › construir*. En un equipo propio: `construir_windows.bat`,
    `construir_linux.sh` o, en macOS, `pyinstaller nube2stl.spec`.
+4. Zenodo archiva la versión publicada y le da su DOI en unos minutos, sin hacer nada.
 
 </details>
 

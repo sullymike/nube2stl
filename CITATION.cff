@@ -13,6 +13,14 @@ authors:
 orcid: "https://orcid.org/0000-0001-9269-7180"
 version: "0.28.2"
 date-released: "2026-12-04"
+doi: "10.5281/zenodo.24842255"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24842255"
+    description: "DOI del concepto: todas las versiones, resuelve a la última / Concept DOI, all versions"
+  - type: doi
+    value: "10.5281/zenodo.24842256"
+    description: "DOI de la versión 0.28.2 / DOI of version 0.28.2"
 license: Apache-2.0
 repository-code: "https://github.com/sullymike/nube2stl"
 url: "https://matelec.qfa.uam.es/es/nube2stl/"
