@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Si usas nube2stl en un trabajo, cítalo así. / If you use nube2stl, please cite it as below."
+type: software
+title: "nube2stl: from point clouds of heritage scans to 3D-printable objects"
+abstract: >-
+  nube2stl turns point clouds from 3D scans of heritage objects (tombstones,
+  reliefs, columns, vessels, archaeological sites) into closed meshes ready
+  for 3D printing, with the scan texture, scale and base included.
+authors:
+  - family-names: "Sánchez-Marcos"
+    given-names: "Jorge"
+    affiliation: "Universidad Autónoma de Madrid, Dpto. de Química Física Aplicada (MATELEC)"
+orcid: "https://orcid.org/0000-0001-9269-7180"
+version: "0.28.1"
+date-released: "2026-12-03"
+license: Apache-2.0
+repository-code: "https://github.com/sullymike/nube2stl"
+url: "https://matelec.qfa.uam.es/es/nube2stl/"
+keywords:
+  - point cloud
+  - 3D printing
+  - STL
+  - 3D scanning
+  - photogrammetry
+  - cultural heritage
+  - archaeology
