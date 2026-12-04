@@ -19,6 +19,8 @@
 
 <p align="center">
   <a href="https://github.com/sullymike/nube2stl/releases/latest"><b>⬇ Descargar</b></a> ·
+  <a href="https://matelec.qfa.uam.es/es/nube2stl/#video"><b>▶ Vídeo</b></a> ·
+  <a href="https://matelec.qfa.uam.es/es/nube2stl/">Web</a> ·
   <a href="#qué-hace">Qué hace</a> ·
   <a href="#ejemplos">Ejemplos</a> ·
   <a href="#cómo-se-usa">Cómo se usa</a> ·
@@ -36,6 +38,16 @@ puntos sueltos, a veces con huecos, ruido y sin fondo. Con eso no se puede impri
 
 Está pensado para **patrimonio, arqueología y museos**, pero vale para cualquier objeto escaneado. Todo se hace en tu
 ordenador, sin conexión y sin enviar nada a ningún sitio.
+
+## Vídeo: cómo se usa
+
+Los siete pasos en un minuto, con un escaneo real: de la nube de puntos de un mural a la réplica lista para imprimir.
+Pulsa la imagen para verlo en la web del programa
+([también en inglés](https://matelec.qfa.uam.es/en/nube2stl/#video)).
+
+<p align="center">
+  <a href="https://matelec.qfa.uam.es/es/nube2stl/#video"><img src="docs/img/video.jpg" width="820" alt="Vídeo: cómo se usa nube2stl"></a>
+</p>
 
 ## Qué hace
 
