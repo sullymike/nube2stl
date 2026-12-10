@@ -1,0 +1,186 @@
+<section class="ch" id="primera">
+  <span class="chnum">Capítulo 4</span>
+  <h2>Tu primera pieza, paso a paso</h2>
+  <p class="lead">Este capítulo sigue un caso real de principio a fin: un mural de hormigón de 4,5 × 2,6 m escaneado con
+  una tableta y Dot3D, convertido en una réplica de 30 cm para una impresora de filamento.</p>
+
+  <div class="note tip"><span class="t">En resumen</span>
+  <p>Abrir › mirar la nube › elegir qué es y de qué tamaño › comprobar la orientación › vista previa › generar › revisar ›
+  guardar. La barra de pasos de la ventana sigue el mismo orden.</p></div>
+
+  <h3>Paso 1 · Abrir el escaneo</h3>
+  <p>Pulsa <span class="ui">Abrir</span> (o <kbd>Ctrl</kbd>+<kbd>O</kbd>, o arrastra el fichero sobre la ventana) y
+  elige el escaneo. El programa lo lee entero, lo pasa a milímetros, busca los grupos de puntos separados de la pieza
+  y mira su forma para proponer qué tipo de pieza es. Un escaneo de Dot3D de 89 fotogramas se lee en unos 15 segundos.</p>
+  <p>Al terminar, la nube aparece en la vista <span class="ui">Nube de puntos</span> y el panel
+  <span class="ui">Fichero</span> resume lo leído:</p>
+  <figure class="half">
+    <img src="img/02_fichero.jpg" alt="Panel Fichero con el nombre, los puntos y la extensión del escaneo" loading="lazy">
+    <figcaption><b>Figura 4.1.</b> El panel Fichero: 1.861.805 puntos con color y una extensión de 4529 × 475 ×
+    2629 mm.</figcaption>
+  </figure>
+  <div class="note"><span class="t">Unidades</span>
+  <p>Las nubes no siempre dicen en qué unidades están. En <span class="ui">auto</span>, una nube de menos de 20
+  unidades de lado se toma como metros y lo demás como milímetros. Si el supuesto es dudoso (una malla de fotogrametría,
+  una pieza que mediría menos de 5 cm), el programa pregunta y enseña cuánto mediría la pieza en cada unidad. Los
+  escaneos de Dot3D van siempre en milímetros.</p></div>
+
+  <h3>Paso 2 · Revisar la nube</h3>
+  <p>Gira la nube con el botón izquierdo y acércate con la rueda (ver <a href="#visor">Moverse por el visor</a>).
+  Comprueba que el escaneo trae lo que esperas y nada más:</p>
+  <ul>
+    <li><b>Grupos sueltos en rojo.</b> Son grupos de puntos separados de la pieza (polvo, una persona que pasaba, restos
+    del soporte). Con <span class="ui">Quitar grupos sueltos</span> marcado se quitan al generar; un clic en uno lo
+    conserva.</li>
+    <li><b>Lo que sobra</b> (el suelo, una pared vecina) se quita con <span class="ui">✂ Recortar</span> (capítulo 7).</li>
+    <li><b>Lo que falta</b> (otra tanda del escaneo, la base escaneada aparte) se añade con
+    <span class="ui">Archivo › Unir otra nube…</span> (capítulo 11).</li>
+  </ul>
+  <figure>
+    <img src="img/02_nube.jpg" alt="Vista Nube de puntos con el mural escaneado" loading="lazy">
+    <figcaption><b>Figura 4.2.</b> La nube del mural en la vista Nube de puntos. Abajo a la izquierda, la propuesta
+    automática: «Relieve (es una cara casi plana)». Encima del visor, las vistas rápidas y las herramientas de recorte,
+    zona de detalle y medida.</figcaption>
+  </figure>
+
+  <h3>Paso 3 · Decir qué es y de qué tamaño</h3>
+  <p>Arriba del panel <span class="ui">Parámetros</span> hay dos decisiones:</p>
+  <ul>
+    <li><b>Destino:</b> <span class="ui">Imprimir una réplica</span> (lo normal) o <span class="ui">Copia sin
+    impresora</span> (capítulo 10).</li>
+    <li><b>¿Qué has escaneado?</b> Ocho botones: Relieve, Curvo, Grabado, Bloque, Objeto, Fragmento, Interior y
+    Terreno (capítulo 8). Cada uno elige el método y deja a la vista solo los parámetros que cuentan con él. El programa
+    ya ha marcado uno según la forma de la nube; tú sabes lo que escaneaste, así que cámbialo si no acierta.</li>
+  </ul>
+  <p>El mural tiene letras y formas que vuelan sobre el fondo, así que además se marca <span class="ui">Tiene partes
+  que vuelan (socavados)</span>: pasa del mapa de alturas a la reconstrucción 3D, más lenta pero fiel a esas partes.</p>
+  <p>El tamaño se elige en la pestaña <span class="ui">Tamaño</span>, de dos maneras: con el <b>lado mayor final</b>
+  (por defecto 200 mm) o con una <b>escala</b> exacta (aquí, 1:15). Debajo, el recuadro del cálculo se actualiza al
+  momento:</p>
+  <figure class="half">
+    <img src="img/02_parametros_tamano.jpg" alt="Pestaña Tamaño con la escala 1:15 y el cálculo de la pieza" loading="lazy">
+    <figcaption><b>Figura 4.3.</b> Pestaña Tamaño. La pieza saldrá de 302 × 165 × 23 mm a escala 1:15, cabe en la cama,
+    el relieve ocupa 20,2 mm (101 capas) y la resolución la limita el escaneo (4,9 mm del mural, 0,33 mm en la pieza).</figcaption>
+  </figure>
+  <p>Ese recuadro es lo más útil de la pestaña. Dice:</p>
+  <ul>
+    <li><b>Pieza:</b> las medidas finales, la escala y si cabe en la cama (✔ en verde o ✘ en rojo).</li>
+    <li><b>Relieve:</b> cuánto sale el relieve y cuántas capas ocupa. Si son menos de 10, el relieve saldría escalonado y
+    plano: usa una pieza más grande, una capa más fina o <span class="ui">Exageración del relieve</span>.</li>
+    <li><b>Detalle en la nube:</b> el que puede imprimir la boquilla (media boquilla, llevada al tamaño del original) y el
+    que permite el escaneo (unos 4 puntos por celda).</li>
+    <li><b>Resolución:</b> la mayor de las dos, que es la que se usa, y por qué.</li>
+  </ul>
+  <div class="note"><span class="t">La impresora</span>
+  <p>Debajo del recuadro se ve la impresora elegida (boquilla, capa, cama y calidad), con un enlace para cambiarla en
+  la pestaña <span class="ui">Avanzado</span>. Elige la tuya en la lista o ponla a mano: de ella salen la resolución y
+  la simplificación.</p></div>
+
+  <h3>Paso 4 · Orientar</h3>
+  <p>La vista <span class="ui">Orientación</span> enseña la pieza tal como saldrá, a su tamaño final en mm, con una
+  cuadrícula de guías. Se abre sola al entrar en la pestaña de parámetros <span class="ui">Orientar</span>, y se
+  actualiza al momento al cambiar el giro, el espejo, la forma, el marco o la exageración.</p>
+  <figure>
+    <img src="img/02_orientar.jpg" alt="Vista Orientación con el mural de frente y la pestaña Orientar" loading="lazy">
+    <figcaption><b>Figura 4.4.</b> La vista Orientación: el mural visto de frente a 301 × 173 mm, con la cuadrícula. A la
+    izquierda, la pestaña Orientar: desde dónde se mira, el plano de la cara y hasta qué profundidad se toman puntos.</figcaption>
+  </figure>
+  <p>Comprueba tres cosas:</p>
+  <ol>
+    <li><b>Se ve de frente y del derecho.</b> Si el relieve sale hundido en vez de saliente, marca <span class="ui">Invertir
+    cara frontal</span>. Si un texto sale como en un espejo, marca <span class="ui">Espejar</span>.</li>
+    <li><b>Está recto.</b> Arrastra con el ratón a lo largo de algo que deba quedar horizontal o vertical (un renglón,
+    una moldura, el canto de la piedra) y la pieza gira lo justo (capítulo 6).</li>
+    <li><b>El borde está limpio.</b> Si aparecen rampas o un reborde alrededor, baja la <span class="ui">Profundidad
+    máx.</span> o sube el <span class="ui">Recorte del fondo</span>; la nota bajo la profundidad dice qué valor probar.</li>
+  </ol>
+
+  <h3>Paso 5 · Vista previa</h3>
+  <p><span class="ui">Vista previa</span> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) genera la pieza con una resolución tres veces
+  más gruesa, sin simplificar ni acabados. Tarda una fracción del tiempo y sirve para comprobar la orientación, el tamaño
+  y el corte antes de esperar a la pieza buena. No se puede guardar: el panel Resultado lo dice en rojo.</p>
+  <figure>
+    <img src="img/02_vista_previa.jpg" alt="Vista previa del mural en la vista Malla 3D" loading="lazy">
+    <figcaption><b>Figura 4.5.</b> Vista previa en 26 s, frente a 74 s de la pieza definitiva. El panel Resultado avisa
+    de que es una vista previa.</figcaption>
+  </figure>
+
+  <h3>Paso 6 · Generar</h3>
+  <p>Pulsa <span class="ui">Generar</span> (<kbd>Ctrl</kbd>+<kbd>G</kbd>). Antes de empezar, el programa estima la
+  memoria que va a necesitar; si va justa, abre una ventana con los parámetros que la bajan y el valor que deja
+  margen. Mientras genera, el <span class="ui">Registro</span> va contando cada paso, con el tamaño estimado de cada
+  formato, y <span class="ui">Cancelar</span> lo para en cualquier momento.</p>
+
+  <h3>Paso 7 · Revisar el resultado</h3>
+  <p>Al terminar se abre la vista <span class="ui">Malla 3D</span> con la pieza. Si la nube tenía color, la pieza se ve
+  con la imagen del escaneo encima.</p>
+  <figure>
+    <img src="img/03_malla_textura.jpg" alt="La pieza del mural en Malla 3D con la imagen del escaneo" loading="lazy">
+    <figcaption><b>Figura 4.6.</b> La pieza generada con la imagen del escaneo (color «imagen»). La casilla
+    Textura, o la tecla <kbd>T</kbd>, la quita.</figcaption>
+  </figure>
+  <div class="figs">
+    <figure><img src="img/03_malla_piedra.jpg" alt="La misma pieza en color piedra" loading="lazy">
+    <figcaption><b>Figura 4.7.</b> Sin la imagen, en color piedra: se ve mejor la forma y el relieve, como saldrá en la
+    impresora.</figcaption></figure>
+    <figure><img src="img/03_malla_triangulos.jpg" alt="La pieza con los triángulos dibujados" loading="lazy">
+    <figcaption><b>Figura 4.8.</b> Con <span class="ui">Triángulos</span>: grandes en las zonas lisas y pequeños en el
+    detalle. Es lo que ha hecho la simplificación.</figcaption></figure>
+  </div>
+  <p>La barra del visor tiene más opciones:</p>
+  <ul>
+    <li><b>Luz:</b> <i>rasante móvil</i> (una luz baja que gira contigo y siempre marca el relieve), <i>frontal</i> o
+    <i>rasante fija</i>.</li>
+    <li><b>Suave:</b> sombreado suave entre triángulos, como se verá la pieza impresa.</li>
+    <li><b>Color:</b> piedra, imagen, desviación o zonas de detalle.</li>
+    <li><b>Corte:</b> corta la pieza con un plano para ver su grosor y sus socavados (capítulo 7).</li>
+    <li><b>Medir:</b> la distancia entre dos puntos, en mm de la pieza y en mm reales (capítulo 7).</li>
+  </ul>
+
+  <h4>El panel Resultado</h4>
+  <figure class="third">
+    <img src="img/03_resultado.jpg" alt="Panel Resultado con las medidas, triángulos y fidelidad de la pieza" loading="lazy">
+    <figcaption><b>Figura 4.9.</b> El panel Resultado del mural.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Dimensiones</b> de la pieza en mm y si la malla está <b>cerrada</b> (lo que necesita la impresora).</li>
+    <li><b>Triángulos</b> y tamaño del <b>fichero STL</b>; más abajo, el de los otros formatos.</li>
+    <li><b>Relieve</b> y capas que ocupa (en rojo si son menos de 10).</li>
+    <li><b>Peso</b> aproximado en PLA con un relleno del 15 % y, más abajo, el volumen y el peso macizo.</li>
+    <li><b>Fidelidad al escaneo:</b> la separación media entre la pieza y el escaneo, y qué parte de la superficie queda
+    cerca. Su enlace abre el mapa de desviación.</li>
+    <li><b>Método, escala, resolución y simplificación</b> usados, con el error que ha dejado la simplificación.</li>
+  </ul>
+
+  <h4>El mapa de desviación</h4>
+  <p>Con <span class="ui">Color › desviación</span>, cada punto de la pieza se colorea según lo que se separa del
+  escaneo, en milímetros de la pieza: <b style="color:#2b6cb0">azul</b> donde le falta material (aristas redondeadas,
+  detalle perdido), <b style="color:#c0392b">rojo</b> donde le sobra (huecos rellenados, surcos alisados) y blanco donde
+  coincide. En gris, lo que añade el programa y no tiene escaneo detrás: la base, las paredes, el rótulo.</p>
+  <figure>
+    <img src="img/03_desviacion.jpg" alt="Mapa de desviación del mural: casi todo blanco, algo de rojo en un borde" loading="lazy">
+    <figcaption><b>Figura 4.10.</b> Mapa de desviación del mural: la media es de 0,024 mm y el 95 % de la superficie
+    queda a menos de 0,061 mm del escaneo. El rojo del borde izquierdo es una zona donde el escaneo tenía huecos.</figcaption>
+  </figure>
+
+  <h4>Relieve sombreado</h4>
+  <p>La vista <span class="ui">Relieve sombreado</span> es el mapa de alturas visto de frente con luz rasante, en mm de
+  la pieza. Sirve para leer una inscripción o un relieve gastado mejor que en la propia piedra.</p>
+  <figure>
+    <img src="img/03_relieve.jpg" alt="Relieve sombreado del mural con ejes en mm" loading="lazy">
+    <figcaption><b>Figura 4.11.</b> Relieve sombreado del mural, con los ejes en milímetros de la pieza.</figcaption>
+  </figure>
+
+  <h3>Paso 8 · Guardar</h3>
+  <p>Pulsa <span class="ui">Guardar</span> (<kbd>Ctrl</kbd>+<kbd>S</kbd>) y elige el formato en la lista de abajo
+  del cuadro. Al cambiar de formato, el nombre cambia de extensión solo. Para imprimir, <b>STL</b> o <b>3MF</b>; para
+  verla en color, <b>PLY</b>, <b>OBJ</b> o <b>GLB</b> (capítulo 12).</p>
+  <figure>
+    <img src="img/04_guardar.jpg" alt="Cuadro Guardar la malla con la lista de formatos abierta" loading="lazy">
+    <figcaption><b>Figura 4.12.</b> El cuadro de guardar con la lista de formatos: STL binario, 3MF, STL ASCII, OBJ,
+    PLY con color y GLB.</figcaption>
+  </figure>
+  <p>Cada pieza guardada queda anotada en el <b>registro de piezas</b> con un número (P-0001…), que también se graba
+  dentro del fichero. Con <span class="ui">Archivo › Ficha PDF de la pieza</span> se guarda una hoja con sus vistas,
+  medidas y parámetros (capítulo 12).</p>
+</section>

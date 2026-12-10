@@ -1,0 +1,237 @@
+<section class="ch" id="unir">
+  <span class="chnum">Capítulo 11</span>
+  <h2>Unir nubes, añadir el reverso y comparar escaneos</h2>
+  <p class="lead">Cuando una pieza está en varios ficheros, o cuando quieres saber cuánto ha cambiado con el tiempo.</p>
+
+  <h3>Unir varias nubes en una sola pieza</h3>
+  <p>Una pieza escaneada en dos vueltas (de pie y después tumbada para sacar la base), o dos tandas de fotogrametría de
+  un monumento: con la nube principal abierta, <span class="ui">Archivo › Unir otra nube…</span> (o el enlace
+  <i>Unir otra nube…</i> de la pestaña Tamaño) abre una ventana con las dos nubes, la principal en azul y la añadida en
+  naranja.</p>
+  <figure>
+    <img src="img/08_unir.jpg" alt="Ventana Unir otra nube con las dos nubes y las formas de alinearlas" loading="lazy">
+    <figcaption><b>Figura 11.1.</b> La ventana para unir dos nubes: a la izquierda las dos nubes, a la derecha cómo
+    encajarlas y el resultado de la alineación.</figcaption>
+  </figure>
+  <p>Hay tres maneras de encajarlas:</p>
+  <ul>
+    <li><b>Ya están alineadas.</b> Comparten coordenadas: salen del mismo proyecto de fotogrametría, están
+    georreferenciadas o se exportaron juntas. La ventana lo elige sola si al abrirla las nubes ya se tocan.</li>
+    <li><b>Por puntos (recomendada).</b> Haz clic en un detalle de la principal y después en el mismo detalle de la
+    añadida; repite con al menos tres pares bien repartidos y pulsa <span class="ui">Alinear</span>. Si las nubes se
+    solapan, se afina después con toda la zona común (ICP) y el error de los clics desaparece: en las pruebas, de 1–5 mm
+    a 0,1 mm.</li>
+    <li><b>Automática.</b> Busca sola la zona común. Acierta cuando tiene forma marcada y un buen solape (30 % o más); en
+    piezas lisas o simétricas puede resbalar o quedar girada, así que nunca se da por buena sin mirarla.</li>
+    <li><b>Por la arista</b> (dos caras de una esquina): marca los dos extremos de la arista en cada nube y di el ángulo
+    entre las caras.</li>
+  </ul>
+  <p>Tras alinear, el color <i>separación</i> pinta la añadida según a cuánto queda de la principal: blanco donde
+  coinciden, rojo por fuera y azul por dentro. Si la zona común sale blanca o moteada, está bien; si un lado sale rojo y
+  el otro azul, está girada. <span class="ui">Igualar el color</span> corrige la costura de color entre dos tandas hechas
+  con distinta luz.</p>
+  <div class="note"><span class="t">Para no repetirlo</span>
+  <p><span class="ui">Archivo › Guardar ajustes…</span> guarda el encaje de cada nube unida (unos kB) y al cargarlos se
+  une todo en su sitio sin volver a alinear. <span class="ui">Archivo › Guardar la nube unida…</span> escribe todas las
+  nubes ya encajadas en un solo PLY, que también sirve para otros programas.</p></div>
+
+  <h3>Piezas de dos caras</h3>
+  <p>Monedas, medallas, tablillas: abre el anverso y añade el reverso con <span class="ui">Archivo › Añadir el reverso
+  (pieza de dos caras)…</span> (capítulo 8). Si los dos escaneos traen el canto o ya están en las mismas coordenadas, el
+  programa propone unirlos, que da la pieza real con su grosor.</p>
+
+  <h3>Comparar dos escaneos (deterioro)</h3>
+  <p>Con el escaneo antiguo abierto, <span class="ui">Archivo › Comparar con otro escaneo (deterioro)…</span> pide el
+  nuevo, lo alinea en la misma ventana de unir y lo afina con un ICP robusto (las zonas que han cambiado no tiran de la
+  alineación). Para cada punto mide la distancia a la superficie antigua:</p>
+  <ul>
+    <li><b style="color:#2b6cb0">azul</b>: material perdido (erosión, desconchados);</li>
+    <li><b style="color:#c0392b">rojo</b>: material de más (costras, depósitos, morteros nuevos);</li>
+    <li><b>gris</b>: sin escaneo antiguo debajo.</li>
+  </ul>
+  <p>El resumen da qué parte de la superficie ha perdido o ganado más de un umbral (por defecto, tres veces el ruido de
+  la comparación, que también se da) y los máximos. Se puede guardar un informe PDF y la nube coloreada.</p>
+  <p><span class="ui">Archivo › Comparar varias fechas (serie)…</span> hace lo mismo con varios escaneos: cada fecha
+  frente a la primera, la evolución en los mismos lugares y el ritmo de cada lugar en mm/año. Las fechas salen del
+  nombre del fichero (<code>lapida_2019-05-21.ply</code>) y se pueden corregir.</p>
+</section>
+
+<section class="ch" id="guardar">
+  <span class="chnum">Capítulo 12</span>
+  <h2>Guardar y documentar</h2>
+  <p class="lead">Formatos, ficha PDF, registro de piezas, ajustes y procesado por lotes.</p>
+
+  <h3>Formatos</h3>
+  <div class="tw"><table>
+    <tr><th>Formato</th><th>Para qué</th></tr>
+    <tr><td><b>STL binario</b></td><td>Imprimir. El más compatible. No guarda color. En la cabecera lleva la versión, el
+    número del registro y la escala.</td></tr>
+    <tr><td><b>3MF</b></td><td>Imprimir con los laminadores actuales. Lleva las unidades dentro (no hay dudas de escala),
+    ocupa unas 4 veces menos que el STL y guarda el nombre, el número del registro y la escala.</td></tr>
+    <tr><td><b>STL ASCII</b></td><td>Solo si algún programa antiguo lo exige. Ocupa 4–5 veces más.</td></tr>
+    <tr><td><b>OBJ</b></td><td>Programas de modelado (Blender…). Color por vértice y, en una copia sin impresora, la
+    textura en un <code>.jpg</code> aparte con su <code>.mtl</code>.</td></tr>
+    <tr><td><b>PLY con color</b></td><td>Ver o compartir el modelo con su color (MeshLab, CloudCompare). El más
+    compacto.</td></tr>
+    <tr><td><b>GLB</b></td><td>Visores web y de móvil: un solo fichero con la malla y su textura, en metros.</td></tr>
+  </table></div>
+
+  <h3>Ficha PDF</h3>
+  <p><span class="ui">Archivo › Ficha PDF de la pieza</span> guarda una ficha con cuatro vistas de la pieza (frente,
+  lado, planta y perspectiva), sus medidas, la escala, el volumen, si está cerrada, el error de la simplificación, la nube
+  de origen y todos los parámetros, marcados los que no son los de por defecto. La segunda página es el mapa de
+  desviación con su histograma. Siguen el registro de la generación y los ajustes, para poder repetir la pieza igual.</p>
+  <div class="figs">
+    <figure><img src="img/12_ficha_1.jpg" alt="Primera página de la ficha PDF" loading="lazy">
+    <figcaption><b>Figura 12.1.</b> Ficha PDF, página 1: vistas, medidas y parámetros.</figcaption></figure>
+    <figure><img src="img/12_ficha_2.jpg" alt="Segunda página de la ficha PDF con el mapa de desviación" loading="lazy">
+    <figcaption><b>Figura 12.2.</b> Página 2: el mapa de desviación y su histograma.</figcaption></figure>
+  </div>
+
+  <h3>Registro de piezas</h3>
+  <p>Cada pieza que se guarda queda anotada con un número (P-0001, P-0002…) que también se graba dentro del fichero:
+  aunque se renombre, se sabe de dónde salió. Se apuntan la fecha, el ordenador, la nube de origen (con una huella para
+  reconocerla aunque cambie de sitio), las mallas guardadas, la ficha, las medidas, la escala, el peso, la fidelidad y
+  todos los ajustes.</p>
+  <figure>
+    <img src="img/09_registro_piezas.jpg" alt="Ventana Registro de piezas con una pieza anotada" loading="lazy">
+    <figcaption><b>Figura 12.3.</b> <span class="ui">Archivo › Registro de piezas</span> (<kbd>Ctrl</kbd>+<kbd>R</kbd>):
+    la lista con una miniatura de cada pieza.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Buscar</b> por cualquier palabra: número, nombre, nube, rótulo, notas, fecha, método o escala.</li>
+    <li><b>Nombre y notas</b> se editan ahí mismo (impresora, filamento, quién la pidió, dónde está…).</li>
+    <li><b>Repetir…</b> (o doble clic) abre la nube de origen con los mismos ajustes, lista para generar.</li>
+    <li><b>Usar sus ajustes</b> copia los ajustes de esa pieza a la ventana sin cambiar de nube.</li>
+    <li><b>Exportar CSV</b> para Excel o LibreOffice.</li>
+  </ul>
+  <p>El registro vive por defecto en <code>Documentos/nube2stl_registro</code>, un fichero por pieza. Con
+  <span class="ui">Cambiar carpeta…</span> se puede poner en una carpeta compartida (OneDrive, red): varios ordenadores
+  ven y amplían el mismo registro sin pisarse.</p>
+
+  <h3>Ajustes</h3>
+  <p>El botón <span class="ui">Ajustes</span> del panel Parámetros (o el menú Archivo) guarda y carga todos los
+  parámetros en un <code>.json</code>, con los recortes, las zonas de detalle y las nubes unidas. Sirve para repetir la
+  misma configuración con otras caras, o para guardar el trabajo y seguir otro día.</p>
+
+  <h3>Procesar varios ficheros</h3>
+  <p><span class="ui">Archivo › Procesar varios ficheros…</span> genera una tras otra varias nubes (o una carpeta entera)
+  con los parámetros actuales, cada una con su malla y, si se pide, su ficha PDF. Al final queda
+  <code>lote_resumen.csv</code> con las medidas, el volumen, el tiempo y el error de cada una; se va escribiendo tras
+  cada fichero, así que si se corta, lo hecho queda anotado.</p>
+  <figure class="half">
+    <img src="img/09_lote.jpg" alt="Ventana Procesar varios ficheros" loading="lazy">
+    <figcaption><b>Figura 12.4.</b> La ventana de procesado por lotes.</figcaption>
+  </figure>
+</section>
+
+<section class="ch" id="imprimir">
+  <span class="chnum">Capítulo 13</span>
+  <h2>Después: laminar e imprimir</h2>
+  <p class="lead">El STL o el 3MF ya vienen con la escala elegida y la base sobre el plano Z = 0.</p>
+  <ul>
+    <li><b>Laminador:</b> abre el fichero en PrusaSlicer, Cura, OrcaSlicer, Bambu Studio…</li>
+    <li><b>Orientación:</b> lo normal es imprimirlo tumbado, con la base sobre la cama, sin soportes. Si quieres más
+    detalle vertical en el relieve, puedes imprimirlo de canto: las capas siguen el relieve y se marcan menos, pero
+    necesita un borde de adherencia (<i>brim</i>) y es más lento.</li>
+    <li><b>Altura de capa:</b> la misma que pusiste en el programa; 0,1–0,12 mm para los relieves finos. Con capa
+    variable, el laminador afina solo en las zonas con pendiente.</li>
+    <li><b>Relleno:</b> entre el 10 y el 15 % es suficiente. El programa genera la pieza maciza y el vaciado lo hace el
+    laminador. Con un 15 %, el peso real suele quedar entre el 25 y el 35 % del peso macizo.</li>
+    <li><b>Resina:</b> usa <span class="ui">Hueca</span> con 2–3 mm de pared y agujeros de drenaje de 3–5 mm.</li>
+    <li><b>Ficheros grandes:</b> si el STL pesa más de unos 100 MB, sube la resolución o baja la calidad.</li>
+  </ul>
+</section>
+
+<section class="ch" id="problemas">
+  <span class="chnum">Capítulo 14</span>
+  <h2>Problemas frecuentes</h2>
+  <div class="tw"><table>
+    <tr><th>Lo que ves</th><th>Qué hacer</th></tr>
+    <tr><td>El relieve sale hundido en vez de saliente, o con un reborde alto alrededor</td><td>Marca <span class="ui">Invertir
+    cara frontal</span> (pestaña Orientar).</td></tr>
+    <tr><td>El texto sale al revés, como en un espejo</td><td>Marca <span class="ui">Espejar</span>. Si está cabeza
+    abajo, pon 180° en <span class="ui">Giro</span>.</td></tr>
+    <tr><td>La pieza está torcida</td><td>Traza una línea de referencia en la vista Orientación, o usa <i>Líneas
+    talladas</i> o <span class="ui">Enderezar automáticamente</span>.</td></tr>
+    <tr><td>El borde tiene flecos o rampas</td><td>Sube <span class="ui">Recorte del fondo</span>, baja la
+    <span class="ui">Profundidad máx.</span> o usa <span class="ui">Recortar borde</span>.</td></tr>
+    <tr><td>Pinchos o puntos sueltos</td><td>Activa <span class="ui">Quitar picos</span> (Avanzado).</td></tr>
+    <tr><td>El relieve apenas se aprecia</td><td>Sube <span class="ui">Exageración del relieve</span> (1,5–3) o usa
+    <span class="ui">Realzar lo pequeño</span>; o haz la pieza más grande o con capa más fina.</td></tr>
+    <tr><td>El relieve ocupa menos de 10 capas (sale en rojo)</td><td>Lo mismo: pieza mayor, capa más fina o
+    exageración.</td></tr>
+    <tr><td>La pieza sale 1000 veces más grande o más pequeña</td><td>Las unidades de la nube no son las que se
+    supusieron: cámbialas en <span class="ui">Unidades de la nube</span>.</td></tr>
+    <tr><td>Se ve el «grano» del escáner</td><td>Sube el suavizado mediana a 3, o en el asistente marca «el escaneo tiene
+    ruido».</td></tr>
+    <tr><td>Un objeto sale con una «burbuja» o una lámina rara</td><td>Falta escaneo en esa zona o las normales están mal
+    orientadas. Si es un terreno o una ruina sin la parte de abajo, usa <span class="ui">Terreno</span> (Abierto por
+    abajo).</td></tr>
+    <tr><td>Los laterales de un bloque se pierden</td><td>Usa <span class="ui">Bloque</span> en vez de Relieve.</td></tr>
+    <tr><td>La forma de la roca se come el grabado</td><td>Usa <span class="ui">Grabado</span>.</td></tr>
+    <tr><td>Aviso de memoria antes de generar</td><td>Acepta el valor que propone la ventana (resolución, tamaño o
+    profundidad de Poisson), o cierra otros programas.</td></tr>
+    <tr><td>El laminador tarda mucho o no abre el STL</td><td>El fichero es demasiado grande: sube la resolución o usa
+    calidad normal. Guarda en 3MF, que ocupa cuatro veces menos.</td></tr>
+  </table></div>
+  <figure class="half">
+    <img src="img/09_memoria.jpg" alt="Aviso de memoria con los parámetros sugeridos" loading="lazy">
+    <figcaption><b>Figura 0.0.</b> El aviso de memoria: cuánto hace falta, cuánto hay libre y qué parámetros bajar.
+    <span class="ui">Aplicar y generar</span> usa los valores sugeridos.</figcaption>
+  </figure>
+  <p>Para todo lo demás, la ayuda de referencia (<kbd>F1</kbd>) explica cada parámetro con sus unidades, su valor por
+  defecto y valores de ejemplo. El botón <span class="ui">?</span> al lado de cada parámetro abre su apartado.</p>
+</section>
+
+<section class="ch" id="glosario">
+  <span class="chnum">Capítulo 15</span>
+  <h2>Glosario</h2>
+  <div class="tw"><table>
+    <tr><th>Término</th><th>Qué es</th></tr>
+    <tr><td>Nube de puntos</td><td>Lo que da un escáner o una fotogrametría: muchos puntos sueltos (x, y, z), a veces con
+    color y normales.</td></tr>
+    <tr><td>Malla</td><td>Una superficie hecha de triángulos que comparten vértices. Es lo que se imprime.</td></tr>
+    <tr><td>Cerrada (estanca)</td><td>Una malla sin agujeros que encierra un volumen. La impresora la necesita así.</td></tr>
+    <tr><td>Mapa de alturas</td><td>Una rejilla con una altura por celda, vista de frente. Rápido y robusto, pero no
+    guarda los socavados.</td></tr>
+    <tr><td>Socavado</td><td>Lo que queda por debajo de otra parte vista de frente: el hueco bajo un brazo despegado, el
+    interior de una letra tallada en ángulo.</td></tr>
+    <tr><td>Poisson apantallado</td><td>El método que reconstruye una superficie cerrada en 3D a partir de los puntos y
+    sus normales.</td></tr>
+    <tr><td>Normal</td><td>La dirección hacia la que mira la superficie en cada punto.</td></tr>
+    <tr><td>Resolución (celda)</td><td>El tamaño del detalle más pequeño que se reconstruye, en mm del original.</td></tr>
+    <tr><td>Simplificar</td><td>Quitar triángulos de las zonas lisas sin que la forma cambie más que una tolerancia.</td></tr>
+    <tr><td>Desviación</td><td>Lo que se separa la pieza del escaneo, en mm de la pieza.</td></tr>
+    <tr><td>ICP</td><td>Método que afina la alineación de dos nubes con toda su zona común.</td></tr>
+    <tr><td>Textura</td><td>Una imagen pegada a la malla, con el color del escaneo y más detalle que los triángulos.</td></tr>
+    <tr><td>Laminador</td><td>El programa que pasa la pieza a capas y órdenes para la impresora (PrusaSlicer, Cura…).</td></tr>
+  </table></div>
+</section>
+
+<section class="ch" id="consola">
+  <span class="chnum">Apéndice</span>
+  <h2>Línea de comandos</h2>
+  <p>Todo lo que hace la ventana se puede hacer también desde la consola, por ejemplo para procesar muchas piezas en un
+  servidor:</p>
+<pre><code># 200 mm, boquilla 0,4, todo automático
+python3 nube2stl.py --cli entrada.ply salida.stl
+# con los ajustes guardados desde la ventana
+python3 nube2stl.py --cli entrada.ply salida.stl --ajustes mis_ajustes.json
+# escala 1:10, en 3MF, con su ficha y anotada en el registro
+python3 nube2stl.py --cli estela.laz estela.3mf --ratio 10 --ficha estela.pdf --registro
+# una estatua: método objeto, Y hacia arriba, 150 mm
+python3 nube2stl.py --cli estatua.ply estatua.stl --mode objeto --up y --target_len 150
+# un terreno de LiDAR, solo el suelo
+python3 nube2stl.py --cli vuelo.laz terreno.stl --units m --mode objeto --ground true --clases 2
+# comparar dos escaneos
+python3 comparar.py lapida_2020.ply lapida_2026.ply informe.pdf
+# todos los parámetros
+python3 nube2stl.py --cli --help</code></pre>
+  <p>Los nombres de los parámetros son los internos (<code>res</code>, <code>base</code>, <code>floor_pct</code>…), los
+  mismos de los ficheros de ajustes. Los tipos de la ventana equivalen a: Relieve = <code>--mode alturas</code> (o
+  <code>3d</code>), Curvo = <code>--surface cilindro</code>, Grabado = <code>--detrend</code> con un tamaño en mm,
+  Bloque = <code>--mode bloque</code>, Objeto = <code>--mode objeto</code> y Terreno = <code>--mode objeto --ground
+  true</code>. Los recortes y las nubes unidas se pasan en un fichero de ajustes (<code>--ajustes</code>). Si la memoria no
+  da, la consola escribe el aviso con las opciones sugeridas (por ejemplo <code>--res 2.0</code>).</p>
+</section>

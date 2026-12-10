@@ -25,7 +25,8 @@
   <a href="#qué-hace">Qué hace</a> ·
   <a href="#ejemplos">Ejemplos</a> ·
   <a href="#cómo-se-usa">Cómo se usa</a> ·
-  <a href="ayuda.html">Ayuda completa</a>
+  <a href="https://matelec.qfa.uam.es/es/nube2stl/manual/"><b>📖 Manual</b></a> ·
+  <a href="ayuda.html">Ayuda de referencia</a>
 </p>
 
 <p align="center">
@@ -131,7 +132,11 @@ La barra de pasos de arriba de la ventana marca por dónde vas:
 6. **Generar** la pieza definitiva y mirar el mapa de desviación.
 7. **Guardar** en STL, 3MF, OBJ, PLY o GLB, con su ficha PDF si quieres.
 
-La ayuda completa, con ejemplos de cómo cambia la pieza con cada parámetro, está dentro del programa (tecla
+El **[manual de uso](https://matelec.qfa.uam.es/es/nube2stl/manual/)** lo explica todo paso a paso con capturas del
+programa: 15 capítulos, de abrir el primer escaneo a unir nubes, comparar escaneos y documentar las piezas. También
+en [PDF para imprimir](docs/manual/nube2stl_manual.pdf) (50 páginas).
+
+La ayuda de referencia, con cada parámetro y ejemplos de cómo cambia la pieza, está dentro del programa (tecla
 **F1**) y en [`ayuda.html`](ayuda.html).
 
 ---

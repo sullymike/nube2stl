@@ -1,0 +1,297 @@
+<section class="ch" id="tipos">
+  <span class="chnum">Capítulo 8</span>
+  <h2>Qué puedes escanear: los ocho tipos de pieza</h2>
+  <p class="lead">Los ocho botones de <span class="ui">¿Qué has escaneado?</span> eligen el método de reconstrucción y
+  dejan a la vista solo los parámetros que cuentan con él.</p>
+
+  <div class="kinds">
+    <div><b>Relieve</b>Lápidas, inscripciones, frisos, monedas, fachadas</div>
+    <div><b>Curvo</b>Miliarios, columnas, aras, vasijas a torno</div>
+    <div><b>Grabado</b>Petroglifos, grafitos, icnitas</div>
+    <div><b>Bloque</b>Sillares y estelas con sus laterales</div>
+    <div><b>Objeto</b>Estatuas, vasijas, capiteles enteros</div>
+    <div><b>Fragmento</b>Cerámica a torno → la vasija entera</div>
+    <div><b>Interior</b>Salas, cuevas, cisternas</div>
+    <div><b>Terreno</b>Yacimientos, ruinas, monumentos</div>
+  </div>
+
+  <p>Al abrir una nube, el programa mira su forma y propone un tipo, con el motivo («la cara es curva, como un cilindro
+  de Ø 400 mm», «está escaneada por delante y por detrás»…). Si aún no habías elegido tú, lo deja puesto; si ya lo
+  habías elegido, lo respeta y ofrece un enlace para cambiar. Acierta con los casos claros, pero tú sabes lo que
+  escaneaste.</p>
+  <div class="note tip"><span class="t">Para practicar</span>
+  <p><span class="ui">Ayuda › Abrir un ejemplo</span> abre una nube sintética de cada tipo, generada en unos segundos
+  la primera vez: imitan lo que sale de un escáner (ruido, cualquier posición y giro, solo lo que se vería). Al abrir cada
+  una, el registro explica qué se puede probar con ella. Las figuras de este capítulo están hechas con esos ejemplos y
+  con escaneos reales.</p></div>
+
+  <h3 id="t-relieve">Relieve</h3>
+  <p>Una cara que se mira de frente: una lápida, una inscripción, un friso, una moneda o la fachada de un edificio. Se
+  hace con el mapa de alturas, que tarda segundos, o en 3D si marcas <span class="ui">Tiene partes que vuelan</span>.
+  Admite todas las opciones: placa rectangular, marco, molde, exageración, realzar lo pequeño.</p>
+  <figure>
+    <img src="img/04_malla_lateral.jpg" alt="Relieve real: cara de piedra con su relieve en la vista Malla 3D" loading="lazy">
+    <figcaption><b>Figura 8.1.</b> Relieve: la cara de una piedra escaneada (3,2 millones de puntos), a 200 mm con el mapa
+    de alturas, en 22 segundos.</figcaption>
+  </figure>
+  <div class="note"><span class="t">Alturas o 3D</span>
+  <p>Empieza sin marcar <i>Tiene partes que vuelan</i>: tarda segundos y sirve para ajustar la orientación y la limpieza.
+  Si el relieve tiene socavados (figuras despegadas del fondo, letras talladas en ángulo, altorrelieve), márcala para la
+  versión final. En los bajorrelieves los dos métodos dan resultados casi idénticos.</p></div>
+
+  <h3 id="t-curvo">Curvo</h3>
+  <p>Una inscripción en un miliario o en una columna no está en un plano: mirada de frente, las letras de los lados se
+  ven estrechas. Con <span class="ui">Curvo</span>, el programa ajusta un cilindro a la nube y <b>desenrolla</b> la
+  cara como una placa plana, con las medidas reales a lo largo del arco. Debajo de los botones se elige la superficie:
+  <i>cilindro</i>, <i>cono</i> (piezas troncocónicas, que se extienden sin deformar) o <i>revolución</i> (piezas a
+  torno abombadas, como la banda decorada de una olla).</p>
+  <div class="figs">
+    <figure><img src="img/10_columna_nube.jpg" alt="Nube de media columna con letras" loading="lazy">
+    <figcaption><b>Figura 8.2.</b> Medio fuste de 400 mm de diámetro con cinco renglones de letras (ejemplo).</figcaption></figure>
+    <figure><img src="img/10_columna_orient.jpg" alt="La inscripción desenrollada en la vista Orientación" loading="lazy">
+    <figcaption><b>Figura 8.3.</b> La misma cara desenrollada en la vista Orientación: los renglones quedan rectos y las
+    letras de los lados recuperan su anchura.</figcaption></figure>
+  </div>
+
+  <h3 id="t-grabado">Grabado</h3>
+  <p>En un panel de grabados, la roca tiene jorobas de decenas de centímetros y el grabado mide unos milímetros: con
+  Relieve, la pieza reproduce sobre todo la forma de la roca. <span class="ui">Grabado</span> resta a las alturas la
+  forma general de la roca (<span class="ui">Quitar forma de la roca</span>, en mm) y deja solo el grabado sobre una
+  placa plana, que se puede exagerar o convertir en molde. En arqueología se llama <i>modelo de relieve local</i>.</p>
+  <div class="figs">
+    <figure><img src="img/10_roca_nube.jpg" alt="Nube de un panel de roca con grabados" loading="lazy">
+    <figcaption><b>Figura 8.4.</b> Panel de roca con jorobas y grabados de 2 mm (ejemplo).</figcaption></figure>
+    <figure><img src="img/10_roca_malla.jpg" alt="Placa con los grabados sin la forma de la roca" loading="lazy">
+    <figcaption><b>Figura 8.5.</b> Con Grabado: la placa con el grabado, sin la forma de la roca.</figcaption></figure>
+  </div>
+  <ul>
+    <li><b>Cuánto quitar:</b> se propone una cuarta parte del lado mayor. Debe ser 3 a 5 veces el trazo más ancho: si es
+    pequeño, también aplana el grabado; si es muy grande, vuelve la forma de la roca.</li>
+    <li><b>Exageración:</b> un grabado de 2 mm a escala 1:4 se queda en medio milímetro. Sube la exageración a 3–5×.</li>
+    <li><b>Lectura táctil:</b> una placa con el grabado exagerado (o en molde, para que el trazo salga en relieve) sirve
+    para que se pueda tocar en una exposición.</li>
+  </ul>
+
+  <h3 id="t-bloque">Bloque</h3>
+  <p>El escaneo de la cara de un sillar casi siempre trae también parte de las caras vecinas. Relieve las descarta;
+  <span class="ui">Bloque</span> las conserva: reconstruye la cara y los laterales escaneados en 3D, cierra el bloque
+  por detrás con una trasera plana (hasta <span class="ui">Profundidad máx.</span>) y con paredes verticales donde no
+  hay lateral.</p>
+  <div class="figs">
+    <figure><img src="img/10_bloque_malla.jpg" alt="Bloque con la cara y dos laterales" loading="lazy">
+    <figcaption><b>Figura 8.6.</b> Bloque: la cara de un sillar con dos laterales (ejemplo).</figcaption></figure>
+    <figure><img src="img/10_esquina_malla.jpg" alt="Esquina de friso con dos caras con relieve" loading="lazy">
+    <figcaption><b>Figura 8.7.</b> Bloque con <span class="ui">Esquina (dos caras)</span>: cada cara con su propio mapa de
+    alturas, para piezas con dos caras igual de importantes.</figcaption></figure>
+  </div>
+  <p>Si las dos caras de una esquina están en ficheros distintos, únelas antes con
+  <span class="ui">Archivo › Unir otra nube…</span> y la opción <i>Por la arista</i> (capítulo 11).</p>
+
+  <h3 id="t-objeto">Objeto</h3>
+  <p>Una pieza escaneada por todos los lados: una estatua, una vasija, un capitel. Se reconstruye entera en 3D con
+  Poisson, con sus asas, huecos pasantes y socavados, y se corta por abajo (<span class="ui">Corte de la base</span>)
+  para que apoye en la cama con una tapa plana.</p>
+  <div class="figs">
+    <figure><img src="img/10_vasija_nube.jpg" alt="Nube de una vasija con asas" loading="lazy">
+    <figcaption><b>Figura 8.8.</b> Vasija escaneada por todos lados menos el fondo (ejemplo).</figcaption></figure>
+    <figure><img src="img/10_vasija_malla.jpg" alt="La vasija reconstruida y cerrada" loading="lazy">
+    <figcaption><b>Figura 8.9.</b> La vasija cerrada, con sus asas y la base plana.</figcaption></figure>
+  </div>
+  <ul>
+    <li><b>Arriba</b> (pestaña Orientar): qué eje va hacia arriba al imprimir. Muchos escáneres usan Z; la
+    fotogrametría suele dejar el objeto con Y hacia arriba. Si en la vista Orientación sale tumbado, cámbialo.</li>
+    <li>Lo que no se escaneó lo rellena Poisson con la superficie más lisa posible. Si sale una «burbuja», suele faltar
+    escaneo allí o hay normales mal orientadas.</li>
+  </ul>
+
+  <h3 id="t-fragmento">Fragmento</h3>
+  <p>El fragmento de una pieza a torno se convierte en la vasija entera: se busca el eje de giro, se saca la sección de
+  la pared (dentro y fuera) y se gira 360°. <span class="ui">Archivo › Guardar el perfil de la vasija (SVG)</span>
+  escribe el perfil a tamaño real para el dibujo arqueológico.</p>
+  <div class="figs">
+    <figure><img src="img/10_fragmento_nube.jpg" alt="Nube de un fragmento de olla" loading="lazy">
+    <figcaption><b>Figura 8.10.</b> Fragmento de borde y panza de una olla, 80° de la circunferencia (ejemplo).</figcaption></figure>
+    <figure><img src="img/10_fragmento_malla.jpg" alt="La olla reconstruida a partir del fragmento" loading="lazy">
+    <figcaption><b>Figura 8.11.</b> La olla reconstruida. Cuanto más abarque el fragmento, más fiable el diámetro.</figcaption></figure>
+  </div>
+
+  <h3 id="t-interior">Interior</h3>
+  <p>Un escaneo desde dentro es la piel de un hueco. Hay dos piezas posibles (pestaña Pieza ›
+  <span class="ui">Interior</span>):</p>
+  <ul>
+    <li><b>corte:</b> una maqueta como una casa de muñecas, sin el techo por encima de <span class="ui">Altura del
+    corte</span>: se ven la planta, los muros, los nichos y el suelo;</li>
+    <li><b>negativo:</b> el volumen vacío como un sólido, la forma del «aire» de una cisterna o una cueva.</li>
+  </ul>
+  <div class="figs">
+    <figure><img src="img/10_cisterna_nube.jpg" alt="Nube de una cisterna abovedada escaneada desde dentro" loading="lazy">
+    <figcaption><b>Figura 8.12.</b> Cisterna abovedada escaneada desde dentro (ejemplo).</figcaption></figure>
+    <figure><img src="img/10_cisterna_malla.jpg" alt="Maqueta de la cisterna en corte" loading="lazy">
+    <figcaption><b>Figura 8.13.</b> La maqueta en corte: el escalón, los muros y el nicho.</figcaption></figure>
+  </div>
+
+  <h3 id="t-terreno">Terreno</h3>
+  <p>Un yacimiento, una ruina o un monumento sacado por fotogrametría, del que solo hay la superficie de arriba. Con
+  <span class="ui">Terreno</span> (<span class="ui">Abierto por abajo</span>), el programa pone paredes verticales en todo
+  el contorno y una base plana por debajo del punto más bajo. Lo que tenga el escaneo se conserva en 3D: los arcos y
+  vanos pasantes siguen pasantes.</p>
+  <div class="figs">
+    <figure><img src="img/10_terreno_nube.jpg" alt="Nube de un terreno con un muro y un arco" loading="lazy">
+    <figcaption><b>Figura 8.14.</b> Terreno de 20 × 10 m con un muro y un arco (ejemplo).</figcaption></figure>
+    <figure><img src="img/10_terreno_malla.jpg" alt="Maqueta cerrada del terreno con el arco pasante" loading="lazy">
+    <figcaption><b>Figura 8.15.</b> La maqueta cerrada, con el arco pasante.</figcaption></figure>
+  </div>
+  <p>Los LAS/LAZ de LiDAR aéreo (como los del PNOA) traen la clase de cada punto: suelo, vegetación, edificios… Al
+  abrir uno, la nota bajo <span class="ui">Quitar grupos sueltos</span> permite quedarse solo con el suelo (el terreno
+  desnudo, sin árboles: lo mejor para un yacimiento bajo el bosque) o con suelo y edificios.</p>
+
+  <h3>Monedas y tablillas de dos caras</h3>
+  <p>Escanea el anverso y el reverso por separado. Abre el anverso y elige <span class="ui">Archivo › Añadir el reverso
+  (pieza de dos caras)…</span>. Al generar, el reverso se pone debajo de la cara, espejado y girado para que los
+  contornos coincidan, y <span class="ui">Grosor base</span> pasa a ser el alma entre las dos caras. En las piezas
+  redondas, como una moneda, el giro hay que fijarlo a mano (enlace <i>giro…</i>).</p>
+</section>
+
+<section class="ch" id="ajustar">
+  <span class="chnum">Capítulo 9</span>
+  <h2>Ajustar la pieza</h2>
+  <p class="lead">Los valores por defecto sirven para la mayoría de los casos. Este capítulo explica los que más
+  cambian el resultado.</p>
+
+  <h3>Tamaño, boquilla y calidad</h3>
+  <p>El detalle de la pieza lo limita lo más grueso de tres cosas: el escaneo, la boquilla y la capa. Con la cara de
+  piedra de la figura 8.1 (1,3 × 0,8 m, 3,2 millones de puntos):</p>
+  <div class="tw"><table>
+    <tr><th>Lado mayor</th><th>Resolución (la limita)</th><th>Celda en la pieza</th><th>Triángulos</th><th>STL</th><th>Relieve</th></tr>
+    <tr><td>100 mm</td><td>2,5 mm (boquilla)</td><td>0,20 mm</td><td>17.944</td><td>0,9 MB</td><td>9,8 mm · 49 capas</td></tr>
+    <tr><td>200 mm</td><td>1,2 mm (boquilla)</td><td>0,19 mm</td><td>76.850</td><td>3,8 MB</td><td>19,1 mm · 95 capas</td></tr>
+    <tr><td>400 mm</td><td>1,1 mm (escaneo)</td><td>0,35 mm</td><td>182.400</td><td>9,1 MB</td><td>38 mm · 190 capas</td></tr>
+  </table></div>
+  <p>A 400 mm el escaneo ya no da para más: la celda sube y una pieza más grande no gana detalle, solo tamaño. La
+  boquilla funciona igual:</p>
+  <figure>
+    <img src="img/ej_nozzle.jpg" alt="Comparación de boquillas de 0,25, 0,4, 0,6 y 0,8 mm" loading="lazy">
+    <figcaption><b>Figura 9.1.</b> Zona de 50 × 40 mm de la pieza con boquillas de 0,25 a 0,8 mm. Con 0,8 se pierden la
+    textura de la piedra y los bordes de la incisión; entre 0,4 y 0,25 casi no hay diferencia, porque el escaneo no
+    tiene más detalle que dar.</figcaption>
+  </figure>
+  <p>La <span class="ui">Calidad</span> (pestaña Avanzado) decide cuánto se simplifica: <i>normal</i> (error admisible
+  de media capa), <i>alta</i> (un cuarto de capa, la opción por defecto) o <i>máxima</i> (un octavo). La simplificación
+  quita entre el 94 y el 99 % de los triángulos: el STL de esa cara pasa de 123 MB a 1–8 MB sin pérdida visible.</p>
+
+  <h3>Suavizados</h3>
+  <p>Los escáneres tienen ruido: un «grano» más fino que lo que imprime la boquilla. Los suavizados (pestaña Avanzado)
+  lo quitan:</p>
+  <figure>
+    <img src="img/ej_smooth.jpg" alt="Suavizado mediana 0, 3 y 9 celdas" loading="lazy">
+    <figcaption><b>Figura 9.2.</b> Suavizado <i>mediana</i> de 0, 3 y 9 celdas. Con 3 desaparece el ruido y se conservan
+    los bordes de la incisión; con 9 los bordes se redondean.</figcaption>
+  </figure>
+  <p>El <i>gaussiano</i>, en cambio, también redondea los bordes: sirve para un acabado pulido, no para quitar ruido.
+  <span class="ui">Respetar las aristas</span> suaviza las caras sin tocar las aristas vivas, y
+  <span class="ui">Quitar picos</span> elimina los puntos sueltos que sobresalen.</p>
+
+  <h3>Exageración y realzar lo pequeño</h3>
+  <p>Un relieve muy gastado, o muy pequeño a la escala elegida, apenas ocupa unas capas. Hay dos maneras de hacerlo
+  más visible (pestaña Pieza):</p>
+  <ul>
+    <li><b>Exageración del relieve:</b> multiplica todas las alturas (1,5–3×). Crece todo: también los cantos y las
+    curvas de la piedra.</li>
+    <li><b>Realzar lo pequeño:</b> solo crecen los detalles poco profundos (letras de menos de 1 mm, marcas de cincel),
+    y lo grande se queda como está. Se ajusta con <i>Realzar desde</i>, <i>hasta</i> y <i>Anchura del detalle</i>, y se
+    ve al momento en <span class="ui">Orientación › Detalle de la pieza</span>.</li>
+  </ul>
+  <figure>
+    <img src="img/ej_perfiles.jpg" alt="Perfiles con exageración y con recorte del fondo" loading="lazy">
+    <figcaption><b>Figura 9.3.</b> Corte por el centro de la pieza. Izquierda: con exageración 2× el relieve pasa de 19
+    a 38 mm. Derecha: sin <span class="ui">Recorte del fondo</span>, los restos de los laterales obligan a una base de
+    54 mm; con un 5 %, la pieza mide 25 mm.</figcaption>
+  </figure>
+  <div class="figs">
+    <figure><img src="img/09_realzar_no.jpg" alt="Lápida gastada sin realce, con las capas de la impresora" loading="lazy">
+    <figcaption><b>Figura 0.0.</b> Una lápida gastada (ejemplo «Lápida gastada») con <i>Capas</i>: las letras apenas
+    llegan a una o dos capas.</figcaption></figure>
+    <figure><img src="img/09_realzar_si.jpg" alt="La misma lápida con realzar lo pequeño" loading="lazy">
+    <figcaption><b>Figura 0.0.</b> Con <span class="ui">Realzar lo pequeño</span> ×2: las letras se leen y la forma
+    general de la piedra no cambia.</figcaption></figure>
+  </div>
+
+  <h3>Forma, base y molde</h3>
+  <ul>
+    <li><b>Forma:</b> <i>contorno</i> (la silueta de la piedra) o <i>rectángulo</i> (una placa).</li>
+    <li><b>Marco:</b> un reborde liso alrededor de la placa, en mm.</li>
+    <li><b>Grosor de base:</b> lo que hay por debajo del punto más hondo del relieve.</li>
+    <li><b>Molde (negativo):</b> la pieza invertida, para sacar copias en yeso o resina.</li>
+  </ul>
+
+  <h3>Acabados</h3>
+  <p>La pestaña <span class="ui">Acabados</span> tiene lo que se añade a la pieza al final:</p>
+  <figure class="half">
+    <img src="img/02_parametros_acabados.jpg" alt="Pestaña Acabados con pieza hueca, drenaje y rótulo" loading="lazy">
+    <figcaption><b>Figura 9.4.</b> La pestaña Acabados.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Hueca: pared</b> — vacía la pieza dejando una pared de ese grosor, siguiendo su forma. En filamento no hace
+    falta (el laminador ya imprime un relleno ligero); en resina ahorra mucho material: la vasija de ejemplo pasa de
+    1572 a 187 cm³ con 2 mm de pared.</li>
+    <li><b>Agujeros de drenaje</b> — dos agujeros desde la base hasta el hueco, para que salga la resina al lavar.</li>
+    <li><b>Rótulo en la base</b> — un texto grabado en la cara de apoyo, en espejo para que se lea desde abajo: una sigla
+    de inventario, «Réplica 1:5», la institución. La barra <code>|</code> separa líneas. Con <span class="ui">Escala en el
+    rótulo</span> se añade una línea con la escala.</li>
+  </ul>
+
+  <h3>La pestaña Avanzado</h3>
+  <p>Lo normal es no tocar nada: la resolución y la simplificación se calculan solas. Ahí están la impresora (boquilla,
+  capa, cama, calidad), la resolución y la simplificación a mano, la profundidad de Poisson, los suavizados y el recorte
+  del fondo. Cuando algún valor no es el de por defecto, el recuadro de abajo del panel lo dice, con un enlace para
+  verlo y otro para dejarlos por defecto.</p>
+
+  <h3>Memoria</h3>
+  <p>Antes de cada generación, el programa estima la memoria que va a necesitar (con un error de ±6 % en las pruebas).
+  Si va justa, abre una ventana con una barra de memoria prevista frente a la disponible y los parámetros que la bajan
+  —resolución, lado mayor, boquilla y, en 3D, método y profundidad de Poisson—, cada uno con un botón con el valor que
+  deja margen. <span class="ui">Aplicar y generar</span> los copia a las pestañas y genera.</p>
+</section>
+
+<section class="ch" id="copia">
+  <span class="chnum">Capítulo 10</span>
+  <h2>Copia sin impresora</h2>
+  <p class="lead">Una copia digital a tamaño real o a una escala exacta, para archivar, ver en la web, fresar, imprimir
+  en gran formato o medir.</p>
+
+  <p>Con el botón <span class="ui">Copia sin impresora</span>, arriba del panel Parámetros, cambian varias cosas:</p>
+  <ul>
+    <li><b>Manda la escala:</b> por defecto 1:1, o la que pongas en <span class="ui">Escala 1:</span> (50 = 1:50 para una
+    maqueta, 0,5 = el doble).</li>
+    <li><b>No hay impresora:</b> boquilla, capa, cama y calidad no cuentan. El detalle es el del escaneo.</li>
+    <li><b>Simplificación según el uso:</b> el error admisible es una fracción de la celda (la cuarta parte; para medir,
+    la vigésima).</li>
+    <li><b>Base proporcional:</b> medio por ciento del lado mayor (3 mm bajo una piedra de 37 m serían una lámina).</li>
+    <li><b>Unidades seguras:</b> si están en «auto», se preguntan, porque con una escala exacta un error de unidades lo
+    cambia todo.</li>
+  </ul>
+  <p>El <span class="ui">Uso</span> elige el formato que se propone al guardar: <i>archivo</i> (PLY con color),
+  <i>cnc</i> (STL para fresar), <i>gran formato</i> (3MF, para trocearlo en el laminador) o <i>medir</i> (casi sin
+  simplificar).</p>
+  <figure>
+    <img src="img/11_copia_malla.jpg" alt="Copia sin impresora del mural, a escala 1:15, con la textura del escaneo" loading="lazy">
+    <figcaption><b>Figura 10.1.</b> El mural como copia sin impresora, a escala 1:15 (30 × 17 cm), con la imagen del escaneo como textura. A la izquierda, el panel dice el tamaño y la celda real; el <span class="ui">Uso</span> (archivo, CNC, gran formato o medir) decide el formato y el detalle.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/11_copia_detalle.jpg" alt="Detalle de la textura del mural de cerca" loading="lazy">
+    <figcaption><b>Figura 10.2.</b> De cerca: la textura lleva el detalle de la nube , no el de los
+    triángulos, así que se ven las manchas y vetas del hormigón.</figcaption>
+  </figure>
+
+  <h3>La textura</h3>
+  <p>En una copia sin impresora con color, el OBJ y el GLB llevan una <b>textura</b>: la imagen del escaneo, con un píxel
+  por separación de los puntos. La malla se parte en trozos según hacia dónde mira cada triángulo, cada trozo se aplana
+  y todos se colocan en una imagen de hasta 64 millones de píxeles. El OBJ guarda la imagen en un <code>.jpg</code>
+  aparte, con su <code>.mtl</code>: copia los tres ficheros juntos. El <b>GLB</b> lo lleva todo dentro, en un solo
+  fichero, para visores web y de móvil (Sketchfab, three.js, el visor 3D de Windows, realidad aumentada).</p>
+
+  <h3>Superficie abierta</h3>
+  <p>Marca <span class="ui">Superficie abierta</span> para guardar solo la superficie escaneada, como una lámina: sin
+  base, sin paredes y sin lo que el programa rellena. Es lo que se quiere para archivar, medir o seguir trabajando en
+  otro programa; no se puede imprimir tal cual, porque no encierra volumen.</p>
+</section>

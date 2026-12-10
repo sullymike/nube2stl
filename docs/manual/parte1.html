@@ -1,0 +1,186 @@
+<section class="ch" id="que-es">
+  <span class="chnum">Capítulo 1</span>
+  <h2>Qué es nube2stl</h2>
+  <p class="lead">nube2stl convierte el escaneo 3D de una pieza de patrimonio —una lápida, un relieve, una columna, una
+  vasija, un yacimiento— en una pieza cerrada lista para imprimir en 3D, o en una copia digital a tamaño real.</p>
+
+  <p>Un escáner o una fotogrametría dan una <b>nube de puntos</b>: millones de puntos sueltos, a veces con color, que
+  describen la superficie que se vio. Una impresora 3D necesita otra cosa: una <b>malla cerrada</b>, una superficie de
+  triángulos sin agujeros que encierre un volumen, del tamaño de la cama y sin detalles más finos que la boquilla. Entre
+  las dos cosas hay muchos pasos: limpiar, orientar, escalar, decidir qué hacer con lo que no se escaneó, reconstruir la
+  superficie, cerrarla con una base, simplificarla… nube2stl los hace todos en una sola ventana, y explica en cada
+  momento qué está haciendo y por qué.</p>
+
+  <figure>
+    <img src="img/03_malla_textura.jpg" alt="La réplica del mural en la vista Malla 3D, con la imagen del escaneo encima" loading="lazy">
+    <figcaption><b>Figura 1.1.</b> Un mural de 4,5 m escaneado con Dot3D (1,86 millones de puntos con color), convertido
+    en una réplica de 302 × 165 mm a escala 1:15, cerrada y lista para imprimir. Es el ejemplo que se sigue en el
+    capítulo 4.</figcaption>
+  </figure>
+
+  <h3>Qué hace</h3>
+  <ul>
+    <li><b>Lee casi cualquier escaneo:</b> nubes PLY, XYZ, PTS, TXT, CSV, ASC, LAS/LAZ (LiDAR), E57 (escáneres láser),
+    escaneos de Dot3D (<code>.dp</code>) y mallas OBJ, STL o PLY de fotogrametría.</li>
+    <li><b>Reconoce lo que has escaneado</b> y propone cómo tratarlo: una cara en relieve, un relieve sobre una columna,
+    grabados sobre roca, un bloque con sus laterales, un objeto completo, un fragmento de cerámica, un interior o un
+    terreno.</li>
+    <li><b>Calcula el detalle que tiene sentido:</b> a partir del tamaño final, la boquilla, la altura de capa y la cama
+    de tu impresora, decide la resolución y cuánto se puede simplificar la malla sin que la impresora lo note.</li>
+    <li><b>Siempre da una pieza cerrada</b> que se imprime sin soportes, con su base plana sobre la cama.</li>
+    <li><b>Dice cuánto se parece al original:</b> el mapa de desviación colorea cada punto de la pieza según lo que se
+    separa del escaneo.</li>
+    <li><b>Documenta cada pieza:</b> ficha PDF con vistas, medidas y parámetros, y un registro con número de inventario
+    (P-0001, P-0002…) que también se graba dentro del fichero.</li>
+    <li><b>Hace copias sin impresora</b> a tamaño real o a una escala exacta, con la imagen del escaneo como textura,
+    para archivarlas, verlas en la web, fresarlas o medir sobre ellas.</li>
+  </ul>
+
+  <h3>Qué necesitas</h3>
+  <div class="tw"><table>
+    <tr><th>Qué</th><th>Detalle</th></tr>
+    <tr><td>Un escaneo</td><td>Una pieza por fichero, en cualquiera de los formatos de arriba. Si trae más cosas (el
+    suelo, el entorno), se recortan en el propio programa.</td></tr>
+    <tr><td>Un ordenador</td><td>Windows 10/11, Linux (x86-64) o macOS (Apple Silicon o Intel). Con 8 GB de memoria se
+    hacen la mayoría de los relieves; para piezas grandes en modo 3D conviene tener 16 GB o más. El programa calcula la
+    memoria antes de empezar y avisa si no va a caber.</td></tr>
+    <tr><td>Una impresora (opcional)</td><td>Para imprimir la réplica: de filamento o de resina. El programa trae los
+    datos de las impresoras más comunes; si la tuya no está, basta con la boquilla, la capa y el tamaño de la cama.</td></tr>
+    <tr><td>Un laminador</td><td>PrusaSlicer, Cura, OrcaSlicer, Bambu Studio… para pasar el STL o el 3MF a la impresora
+    (capítulo 13).</td></tr>
+  </table></div>
+
+  <h3>Cómo trabaja por dentro</h3>
+  <p>nube2stl tiene dos formas de hacer la superficie, y elige una u otra según lo que hayas escaneado:</p>
+  <ul>
+    <li><b>Mapa de alturas</b> (método «alturas»). Ajusta el plano de la cara, convierte los puntos en una rejilla con
+    una altura por celda, recorta el contorno y la cierra con paredes y una base plana. Tarda segundos, siempre sale
+    cerrada y permite todas las opciones (marco, molde, exageración, realzar lo pequeño…). A cambio, lo que queda por
+    debajo de otra parte vista de frente (los <i>socavados</i>) se rellena macizo.</li>
+    <li><b>Reconstrucción 3D</b> (Poisson apantallado: métodos «3d», «bloque» y «objeto»). Hace la superficie en 3D a
+    partir de los puntos y sus normales. Conserva los socavados, las asas, los arcos pasantes y las caras escaneadas por
+    todos los lados. Tarda más (de 30 s a varios minutos) y necesita más memoria.</li>
+  </ul>
+  <p>En los dos casos, al final se <b>simplifica</b> la malla: se quitan los triángulos que la impresora no notaría
+  (normalmente queda entre el 2 y el 10 % de los triángulos) y el panel dice el error que ha quedado.</p>
+</section>
+
+<section class="ch" id="instalar">
+  <span class="chnum">Capítulo 2</span>
+  <h2>Instalar y abrir el programa</h2>
+  <p class="lead">nube2stl es software libre (licencia Apache 2.0) y se descarga gratis desde GitHub.</p>
+
+  <h3>Descargar</h3>
+  <p>Entra en <a href="https://github.com/sullymike/nube2stl/releases/latest">github.com/sullymike/nube2stl/releases</a>
+  y descarga el fichero de tu sistema:</p>
+  <div class="tw"><table>
+    <tr><th>Sistema</th><th>Fichero</th><th>Cómo se instala</th></tr>
+    <tr><td>Windows 10/11</td><td><code>…-windows-x64-instalador.exe</code></td><td>Doble clic y seguir los pasos. Crea
+    un acceso en el menú Inicio. También hay una versión <code>…-portatil.zip</code> que se descomprime y se usa sin
+    instalar.</td></tr>
+    <tr><td>Linux</td><td><code>…-linux-x86_64.AppImage</code></td><td>Darle permiso de ejecución
+    (<code>chmod +x</code>) y abrirlo. En Ubuntu/Debian también está el paquete <code>.deb</code>.</td></tr>
+    <tr><td>macOS Apple Silicon (M1–M4)</td><td><code>…-macos-arm64.dmg</code></td><td>Abrir el .dmg y arrastrar
+    nube2stl a Aplicaciones. La primera vez: clic derecho › Abrir.</td></tr>
+    <tr><td>macOS Intel</td><td><code>…-macos-x86_64.dmg</code></td><td>Igual que el anterior.</td></tr>
+  </table></div>
+  <div class="note"><span class="t">Desde el código</span>
+  <p>Si prefieres instalarlo con Python (3.10 a 3.12): <code>git clone https://github.com/sullymike/nube2stl.git</code>
+  y después <code>instalar_linux.sh</code> o <code>instalar_windows.bat</code>. Crea su propio entorno con las
+  librerías (unos 2 GB).</p></div>
+
+  <h3>La primera vez</h3>
+  <p>Al abrirlo aparece la ventana vacía con una tarjeta en el centro: <span class="ui">Abrir nube de puntos…</span>,
+  un enlace a la guía paso a paso, otro al asistente y otro para <span class="ui">Abrir un ejemplo</span>. Si aún no
+  tienes un escaneo propio, empieza por un ejemplo: hay uno de cada tipo de pieza (capítulo 8).</p>
+  <figure>
+    <img src="img/01_inicio.jpg" alt="Ventana de nube2stl recién abierta, con la tarjeta Empieza abriendo una nube de puntos" loading="lazy">
+    <figcaption><b>Figura 2.1.</b> La ventana al abrir el programa por primera vez.</figcaption>
+  </figure>
+
+  <h3>Actualizar</h3>
+  <p>Al abrirse, el programa mira en GitHub si hay una versión nueva, como mucho una vez al día, y si la hay lo dice en
+  la barra de estado. <span class="ui">Ayuda › Buscar actualizaciones…</span> enseña las novedades y la instala. A
+  GitHub solo se le pregunta por la última versión: no se envía nada tuyo.</p>
+</section>
+
+<section class="ch" id="ventana">
+  <span class="chnum">Capítulo 3</span>
+  <h2>La ventana</h2>
+  <p class="lead">Todo se hace en una sola ventana: los parámetros a la izquierda, las vistas en el centro y la
+  información a la derecha.</p>
+
+  <figure>
+    <img src="img/02_nube_num.jpg" alt="Ventana de nube2stl con un escaneo abierto, con números sobre cada zona" loading="lazy">
+    <figcaption><b>Figura 3.1.</b> La ventana con un escaneo abierto.</figcaption>
+  </figure>
+  <ul class="callouts">
+    <li><span>1</span><b>Menús</b> Archivo, Ver y Ayuda.</li>
+    <li><span>2</span><b>Barra de botones:</b> Abrir, Asistente, Vista previa, Generar, Cancelar y Guardar. Arriba a la
+    derecha, el nombre del fichero abierto y la Ayuda.</li>
+    <li><span>3</span><b>Barra de pasos:</b> los siete pasos de siempre. El paso en el que estás sale en naranja y los
+    hechos, con ✔. Cada paso es un botón que te lleva a su sitio.</li>
+    <li><span>4</span><b>Parámetros:</b> el destino (réplica o copia), qué has escaneado y cinco pestañas de ajustes.</li>
+    <li><span>5</span><b>Vistas:</b> Nube de puntos, Orientación, Relieve sombreado y Malla 3D.</li>
+    <li><span>6</span><b>Fichero:</b> el escaneo abierto, sus puntos y sus medidas.</li>
+    <li><span>7</span><b>Resultado:</b> las medidas de la pieza generada, sus triángulos, si está cerrada, la fidelidad
+    al escaneo y el peso.</li>
+    <li><span>8</span><b>Registro:</b> todo lo que va haciendo el programa, con avisos y tiempos.</li>
+  </ul>
+
+  <h3>La barra de pasos</h3>
+  <p>Encima de las vistas están los siete pasos: <b>Abrir › Revisar la nube › Tipo y tamaño › Orientar › Vista previa ›
+  Generar › Guardar</b>. Sirve de guía y de atajo: pulsar un paso te lleva a la pestaña y a la vista donde se hace.
+  Si cambias un parámetro después de generar, la vista previa, la pieza y el guardado vuelven a quedar pendientes, para
+  que no guardes una pieza que ya no corresponde a lo que ves.</p>
+  <figure>
+    <img src="img/03_pasos.jpg" alt="Barra de pasos con los seis primeros hechos y Guardar en naranja" loading="lazy">
+    <figcaption><b>Figura 3.2.</b> La barra de pasos después de generar: falta guardar.</figcaption>
+  </figure>
+
+  <h3>Los paneles</h3>
+  <p>Parámetros, Fichero, Resultado y Registro son paneles que se pueden mover. Cada uno se arrastra por su título al
+  otro lado, debajo de otro o encima (quedan en pestañas); con los botones de su título se saca como ventana suelta
+  —útil con dos pantallas— o se cierra. El menú <span class="ui">Ver</span> los vuelve a mostrar y tiene
+  <span class="ui">Restablecer la vista</span>. La disposición se recuerda al cerrar el programa.</p>
+
+  <h3>Los menús</h3>
+  <div class="figs three">
+    <figure><img src="img/01_menu_archivo.jpg" alt="Menú Archivo" loading="lazy"><figcaption><b>Archivo:</b> abrir,
+    unir, reverso, comparar, asistente, guardar, ficha PDF, perfil de vasija, lote, registro y ajustes.</figcaption></figure>
+    <figure><img src="img/01_menu_ver.jpg" alt="Menú Ver" loading="lazy"><figcaption><b>Ver:</b> mostrar u ocultar los
+    paneles, ponerlos a un lado o restablecer la disposición.</figcaption></figure>
+    <figure><img src="img/01_menu_ayuda.jpg" alt="Menú Ayuda" loading="lazy"><figcaption><b>Ayuda:</b> la ayuda de
+    referencia, los ejemplos, las actualizaciones y los datos del programa.</figcaption></figure>
+  </div>
+
+  <h3 id="visor">Moverse por el visor 3D</h3>
+  <p>Las vistas <span class="ui">Nube de puntos</span> y <span class="ui">Malla 3D</span> usan el mismo visor:</p>
+  <div class="tw"><table>
+    <tr><th>Acción</th><th>Ratón o teclado</th></tr>
+    <tr><td>Girar</td><td>Arrastrar con el botón izquierdo. Un punto naranja marca el centro de giro.</td></tr>
+    <tr><td>Desplazar</td><td>Arrastrar con el botón derecho, con el central o con <kbd>Mayús</kbd> + izquierdo · flechas</td></tr>
+    <tr><td>Acercar y alejar</td><td>Rueda: se acerca hacia lo que hay bajo el cursor · teclas <kbd>+</kbd> y <kbd>−</kbd></td></tr>
+    <tr><td>Girar alrededor de un detalle</td><td>Doble clic sobre él: pasa a ser el centro de giro</td></tr>
+    <tr><td>Volver a empezar</td><td>Botón <span class="ui">Inicial</span> o tecla <kbd>R</kbd> · <span class="ui">Encuadrar</span>
+    (<kbd>F</kbd>) ve toda la pieza sin cambiar la orientación</td></tr>
+    <tr><td>Con o sin la imagen (malla)</td><td>Casilla <span class="ui">Textura</span> o tecla <kbd>T</kbd></td></tr>
+  </table></div>
+  <p>Encima del visor hay vistas rápidas: en la nube, <span class="ui">Arriba</span>, <span class="ui">Frente</span> y
+  <span class="ui">Lado</span>; en la malla, <span class="ui">Relieve de frente</span>, <span class="ui">Rasante</span>
+  (casi tumbada, resalta el relieve) y <span class="ui">Perfil</span>.</p>
+
+  <h3 id="atajos">Atajos de teclado</h3>
+  <div class="tw"><table>
+    <tr><th>Tecla</th><th>Qué hace</th></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Abrir una nube o una malla</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Asistente</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Vista previa (rápida, más gruesa)</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd></td><td>Generar la pieza</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Guardar la malla</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Registro de piezas</td></tr>
+    <tr><td><kbd>F1</kbd></td><td>Ayuda de referencia</td></tr>
+    <tr><td><kbd>R</kbd> · <kbd>F</kbd> · <kbd>T</kbd> · <kbd>Esc</kbd></td><td>En el visor: vista inicial · encuadrar ·
+    textura · borrar la medida</td></tr>
+  </table></div>
+</section>
