@@ -11,8 +11,8 @@ authors:
     given-names: "Jorge"
     affiliation: "Universidad Autónoma de Madrid, Dpto. de Química Física Aplicada (MATELEC)"
 orcid: "https://orcid.org/0000-0001-9269-7180"
-version: "0.28.2"
-date-released: "2026-12-04"
+version: "0.28.3"
+date-released: "2026-12-14"
 doi: "10.5281/zenodo.24842255"
 identifiers:
   - type: doi

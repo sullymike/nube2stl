@@ -2383,12 +2383,12 @@ def _decimate_parallel(V, T, vcolors, frac, workers):
             _, err = p.communicate()
             if p.returncode != 0:
                 raise RuntimeError(err.decode(errors='replace').strip().splitlines()[-1:] or p.returncode)
-            d = np.load(fout)
-            vs.append(d['v'])
-            fs.append(d['f'].astype(np.int64) + off)
-            if color:
-                cs.append(d['c'])
-            off += len(d['v'])
+            with np.load(fout) as d:             # cerrado enseguida: en Windows no se puede borrar un fichero abierto
+                vs.append(d['v'])
+                fs.append(d['f'].astype(np.int64) + off)
+                if color:
+                    cs.append(d['c'])
+            off += len(vs[-1])
     allv = np.concatenate(vs)
     # coser: los vértices de los cortes no se han movido, así que coinciden exactamente
     uv, first, inv = np.unique(allv, axis=0, return_index=True, return_inverse=True)

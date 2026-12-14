@@ -15,7 +15,8 @@ import pymeshlab  # noqa: E402
 def main(fin, fout, target):
     from relief import _decimate, lower_priority_for_oom
     lower_priority_for_oom()
-    d = np.load(fin)
+    with np.load(fin) as d:
+        d = {k: d[k] for k in d.files}
     kw = {'v_color_matrix': d['c']} if 'c' in d else {}
     ms = pymeshlab.MeshSet()
     ms.add_mesh(pymeshlab.Mesh(vertex_matrix=d['v'], face_matrix=d['f'], **kw))

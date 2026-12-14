@@ -40,7 +40,8 @@ def save_result(path, r):
 
 
 def load_result(path):
-    d = np.load(path)
+    with np.load(path) as f:                    # cerrado enseguida: en Windows no se puede borrar un fichero abierto
+        d = {k: f[k] for k in f.files}
     cell, scale, angle, bad, vol, em, ex, e99, res = d['scalars']
     r = relief.Result(d['verts'], d['tris'], d['vcolors'] if 'vcolors' in d else None, d['grid'], float(cell),
                          float(scale), float(angle), int(bad), float(vol), float(em), float(ex), str(d['mode']),

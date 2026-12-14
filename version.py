@@ -1,6 +1,6 @@
 """Versión, autoría e historial de cambios de nube2stl."""
 
-__version__ = '0.28.2'
+__version__ = '0.28.3'
 AUTHOR = 'Jorge Sánchez'
 YEAR = '2026'
 # repositorio de GitHub donde se publican las versiones («usuario/nube2stl»); '' = aún sin publicar
@@ -8,6 +8,12 @@ GITHUB_REPO = 'sullymike/nube2stl'
 
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
+    ('0.28.3', 'diciembre 2026', [
+        'Windows: la simplificación vuelve a ir en paralelo, un proceso por procesador. Fallaba siempre con '
+        '«WinError 32: el archivo está siendo usado por otro proceso» y se hacía en un solo proceso (un 4–6 % de la '
+        'CPU en un equipo de 24 hilos, y mucho más lenta con mallas grandes). Los ficheros con el resultado de cada '
+        'trozo se quedaban abiertos al borrar la carpeta temporal, cosa que Windows no permite',
+    ]),
     ('0.28.2', 'diciembre 2026', [
         'Sin cambios en el programa: es la 0.28.1 archivada en Zenodo, con DOI, para poder citarla',
         'Datos de la cita en CITATION.cff (GitHub: «Cite this repository»), web del programa en '
