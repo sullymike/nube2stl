@@ -1,6 +1,6 @@
 """Versión, autoría e historial de cambios de nube2stl."""
 
-__version__ = '0.28.4'
+__version__ = '0.28.5'
 AUTHOR = 'Jorge Sánchez'
 YEAR = '2026'
 # repositorio de GitHub donde se publican las versiones («usuario/nube2stl»); '' = aún sin publicar
@@ -8,6 +8,14 @@ GITHUB_REPO = 'sullymike/nube2stl'
 
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
+    ('0.28.5', 'diciembre 2026', [
+        'Windows: abrir OBJ grandes, unas 5 veces más rápido (un OBJ de 436 MB, de 105 a 22 s; uno de 2,2 GB '
+        'tardaba 10 minutos). La conversión del texto en números que se usaba es 10 veces más lenta en Windows que '
+        'en Linux; la nueva da exactamente los mismos números',
+        'Valores automáticos a la vista: Resolución, Profundidad Poisson y Simplificar dicen en el propio campo el '
+        'valor que se va a usar, p. ej. «automática (0,044 mm)», y cambia al momento con el tipo de pieza, la '
+        'calidad o el tamaño. Así se pueden cambiar sabiendo de dónde se parte',
+    ]),
     ('0.28.4', 'diciembre 2026', [
         'Abrir mallas OBJ grandes, la mitad de tiempo: con 9,6 M vértices y 19 M triángulos, de 121 a 64 s. Los '
         'tramos seguidos de vértices o de triángulos se convierten de una vez, sin repasar línea a línea, y las '

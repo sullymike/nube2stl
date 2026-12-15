@@ -4142,12 +4142,31 @@ class MainWindow(QMainWindow):
         if st is None or not hasattr(self, 'plan_lbl'):
             return
         self.plan_lbl.setText(plan_html(st, self.params()))
+        self._auto_values(st)
         self._boost_note(st)
         self.zone_lbl.setText(zone_note(st, self.params()))
         import asistente
         txt = asistente.behind_html(st, self.params())
         self.behind_lbl.setText(txt)
         self.behind_lbl.setVisible(bool(txt))
+
+    def _auto_values(self, st):
+        """En los campos que están en automático, el valor que se va a usar: «automática (0,35 mm)». Así se puede
+        cambiar sabiendo de dónde se parte (el registro lo dice también al generar)."""
+        prm = self.params()
+        try:
+            pl = relief.print_plan(st, prm)
+            depth = relief.poisson_depth_auto(st, prm, pl['res'])
+        except Exception:                          # noqa: BLE001  solo es una nota
+            pl, depth = None, None
+        f = lambda x: f'{x:.3g}'.replace('.', ',')     # noqa: E731
+        txt = {'res': f'automática ({f(pl["res"])} mm)' if pl else None,
+               'poisson_depth': f'automática ({depth})' if depth else None,
+               'simplify': f'automático (tolerancia {f(pl["tol"])} mm)' if pl and pl.get('tol') else None}
+        for name, t in txt.items():
+            w = self.widgets.get(name)
+            if w is not None:
+                w.setSpecialValueText(t or SPEC_BY_NAME[name][3]['special'])
 
     def _boost_note(self, st):
         """Bajo «Anchura del detalle»: los umbrales del realce en la piedra y lo que son en la pieza."""

@@ -253,7 +253,7 @@ def _obj(path):
                 if vl:
                     if width is None:
                         width = len(vl[0].split())
-                    arr = np.fromstring(b' '.join(vl), sep=' ')
+                    arr = _floats(b' '.join(vl))
                     if arr.size != len(vl) * width:          # anchos distintos: línea a línea, con los 3 primeros
                         arr = np.array([[float(x) for x in ln.split()[:3]] for ln in vl])
                         width = 3 if width != 3 else width
@@ -312,6 +312,27 @@ def _obj(path):
     return out
 
 
+FLOATS_PIECE = 16 << 20
+
+
+def _floats(buf):
+    """Los números de un texto separados por espacios o saltos de línea, como np.fromstring(buf, sep=' ') y con el
+    mismo valor exacto (los convierte la misma función de Python), pero sin fromstring: en Windows es 10 veces más
+    lento que en Linux (24,6 s frente a 2,4 s con 134 MB de vértices; un OBJ de 2,2 GB tardaba 10 minutos en abrirse).
+    Por trozos de 16 MB para no tener a la vez la lista de todos los números."""
+    out, i, n = [], 0, len(buf)
+    try:
+        while i < n:
+            j = min(i + FLOATS_PIECE, n)
+            while j < n and buf[j] not in b' \t\r\n':
+                j += 1
+            out.append(np.array(buf[i:j].split(), dtype=np.float64))
+            i = j
+    except ValueError:                  # algo que no es un número: lo que lea fromstring (y quien llama lo comprueba)
+        return np.fromstring(buf, sep=' ')
+    return np.concatenate(out) if len(out) > 1 else (out[0] if out else np.zeros(0))
+
+
 _OBJ_KINDS = (b'v ', b'vt ', b'vn ', b'f ')
 
 
@@ -343,7 +364,7 @@ def _obj_pure_block(data, want_uv):
             return ('skip',)
     if first.startswith(b'v ') and data.count(b'\nv ') + 1 == n:
         width = len(first.split()) - 1
-        arr = np.fromstring(data.replace(b'v ', b'  '), sep=' ')
+        arr = _floats(data.replace(b'v ', b'  '))
         return ('v', arr.reshape(n, width)) if width >= 3 and arr.size == n * width else None
     if first.startswith(b'f ') and data.count(b'\nf ') + 1 == n:
         toks = first.split()[1:]
@@ -353,7 +374,7 @@ def _obj_pure_block(data, want_uv):
         last = data[data.rfind(b'\n', 0, len(data) - 1) + 1:].split()
         if len(last) != 4 or any(t.count(b'/') + 1 != m for t in toks + last[1:]):
             return None
-        arr = np.fromstring(data.replace(b'f ', b'  ').replace(b'/', b' '), sep=' ')
+        arr = _floats(data.replace(b'f ', b'  ').replace(b'/', b' '))
         if arr.size != n * 3 * m:
             return None
         arr = arr.reshape(n, 3, m).astype(np.int64)
@@ -362,7 +383,7 @@ def _obj_pure_block(data, want_uv):
 
 
 def _obj_uv_block(tl):
-    arr = np.fromstring(b' '.join(tl), sep=' ')
+    arr = _floats(b' '.join(tl))
     if arr.size == 2 * len(tl):
         return arr.reshape(-1, 2)
     if arr.size == 3 * len(tl):
@@ -379,7 +400,7 @@ def _obj_faces(fl, want_uv):
     m = tok.count(b'/') + 1 - tok.count(b'//')            # números por vértice
     has_t = b'/' in tok and b'//' not in tok and tok.split(b'/')[1] != b''
     if all(len(ln.split()) == 3 for ln in fl[:1000]) and len(first) == 3:
-        arr = np.fromstring(b' '.join(fl).replace(b'//', b' ').replace(b'/', b' '), sep=' ')
+        arr = _floats(b' '.join(fl).replace(b'//', b' ').replace(b'/', b' '))
         if arr.size == len(fl) * 3 * m:
             arr = arr.reshape(len(fl), 3, m).astype(np.int64)
             return arr[:, :, 0], (arr[:, :, 1] if (want_uv and has_t) else None)
