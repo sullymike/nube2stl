@@ -59,8 +59,7 @@ jobs:
           python -m pip install --upgrade pip
           # todo menos Open3D (va la de cada sistema) y las opcionales (E57 no existe para Mac Intel)
           grep -vE '^(open3d|pye57|laspy)' requisitos.txt > req.txt
-          # hooks-contrib 2026.11 hace que PyInstaller se caiga en Windows al analizar pymeshlab.tests (0.28.3)
-          pip install -r req.txt "${{ matrix.open3d }}" pyinstaller "pyinstaller-hooks-contrib==2026.10" pillow
+          pip install -r req.txt "${{ matrix.open3d }}" pyinstaller pillow
           pip install "laspy[lazrs]>=2.4" || echo "AVISO: sin LAS/LAZ en este sistema"
           pip install "pye57>=0.4" || echo "AVISO: sin E57 en este sistema"
       - name: PyInstaller
