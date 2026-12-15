@@ -13,6 +13,8 @@ from PyInstaller.utils.hooks import collect_all, collect_dynamic_libs, collect_s
 MAC = sys.platform == 'darwin'
 base_datas = [('ayuda.html', '.'), ('ayuda_img', 'ayuda_img'), ('iconos', 'iconos')]
 pm_datas, pm_bins, pm_hidden = collect_all('pymeshlab')   # PyMeshLab carga sus filtros como plugins: todos
+# sin las pruebas internas de PyMeshLab: en Windows, PyInstaller se caía al importarlas (0xC0000005)
+pm_hidden = [m for m in pm_hidden if not m.startswith('pymeshlab.tests')]
 datas, binaries, hidden = base_datas + pm_datas, list(pm_bins), list(pm_hidden)
 # Open3D (modo 3D y medida del error): sin las extensiones de PyTorch/TensorFlow ni los ejemplos
 o3d_bins = [x for x in collect_dynamic_libs('open3d') if not any(k in x[0] for k in ('torch_ops', 'tf_ops'))]
@@ -22,7 +24,7 @@ hidden += o3d_hidden
 hidden += ['proceso', 'decimar', 'recon3d', 'objeto3d', 'bloque3d', 'entrada', 'acabado', 'ficha', 'version', 'psutil',
            'desviacion', 'registro', 'corte', 'superficie', 'unir', 'revolucion', 'comparar', 'interior', 'ejemplos', 'esquina',
            'laspy', 'lazrs', 'pye57', 'actualizar']
-common_excludes = ['tkinter', 'IPython', 'jupyter', 'notebook', 'PyQt6', 'PySide2', 'PySide6', 'torch',
+common_excludes = ['pymeshlab.tests', 'tkinter', 'IPython', 'jupyter', 'notebook', 'PyQt6', 'PySide2', 'PySide6', 'torch',
                    'tensorflow', 'pkg_resources']
 try:                                    # Open3D 0.18 (la de Mac Intel) carga scikit-learn y pandas al importarse
     from importlib.metadata import version as _ver, PackageNotFoundError
