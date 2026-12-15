@@ -1,6 +1,6 @@
 """Versión, autoría e historial de cambios de nube2stl."""
 
-__version__ = '0.28.3'
+__version__ = '0.28.4'
 AUTHOR = 'Jorge Sánchez'
 YEAR = '2026'
 # repositorio de GitHub donde se publican las versiones («usuario/nube2stl»); '' = aún sin publicar
@@ -8,6 +8,14 @@ GITHUB_REPO = 'sullymike/nube2stl'
 
 # (versión, fecha, cambios) — la más reciente primero
 HISTORY = [
+    ('0.28.4', 'diciembre 2026', [
+        'Abrir mallas OBJ grandes, la mitad de tiempo: con 9,6 M vértices y 19 M triángulos, de 121 a 64 s. Los '
+        'tramos seguidos de vértices o de triángulos se convierten de una vez, sin repasar línea a línea, y las '
+        'coordenadas de textura y normales que no se usan se saltan. Se leen igual que antes',
+        'Repartir los puntos por una malla (OBJ, STL, PLY con caras): la búsqueda de cada punto en la malla va en '
+        'orden y no salta por toda la memoria (de 16 a 1 s con 8 M de puntos y 19 M de triángulos)',
+        'Windows: los ejecutables se construyen con PyOpenGL 3.x; con la 4.0 el empaquetado fallaba',
+    ]),
     ('0.28.3', 'diciembre 2026', [
         'Windows: la simplificación vuelve a ir en paralelo, un proceso por procesador. Fallaba siempre con '
         '«WinError 32: el archivo está siendo usado por otro proceso» y se hacía en un solo proceso (un 4–6 % de la '

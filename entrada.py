@@ -63,7 +63,8 @@ def sample_mesh(V, F, vcol=None, uvcol=None, n=None, tris=None, nverts=None):
         n = int(np.clip(4 * a2.sum() / 2 / med ** 2, nv, MESH_MAX_POINTS))
     cdf = np.cumsum(a2)
     del a2
-    tri = np.searchsorted(cdf, rng.random(n) * cdf[-1], side='right').clip(max=nt - 1)
+    # con las búsquedas ordenadas se recorre cdf de forma seguida: con 19 M triángulos y 8 M puntos, 16 s -> 1 s
+    tri = np.searchsorted(cdf, np.sort(rng.random(n)) * cdf[-1], side='right').clip(max=nt - 1)
     del cdf
     r1, r2 = rng.random(n), rng.random(n)
     s1 = np.sqrt(r1)
@@ -85,7 +86,8 @@ def sample_mesh(V, F, vcol=None, uvcol=None, n=None, tris=None, nverts=None):
         for i in range(0, n, CHUNK_TRIS):
             sl = slice(i, i + CHUNK_TRIS)
             col[sl] = np.einsum('ij,ijk->ik', b[sl], vcol[F[tri[sl]]].astype(np.float32)).round().clip(0, 255)
-    return P, col, N
+    perm = rng.permutation(n)                      # en orden aleatorio, como si no se hubieran ordenado
+    return P[perm], (col[perm] if col is not None else None), N[perm]
 
 
 # ------------------------------------------------------------------ lectores
@@ -221,40 +223,61 @@ def _obj(path):
                 data, rest = data[:cut], data[cut:]
             else:
                 rest = b''
-            lines = data.split(b'\n')
-            del data
-            vl = [ln[2:] for ln in lines if ln.startswith(b'v ')]
-            fl = [ln[2:] for ln in lines if ln.startswith(b'f ')]
-            tl = [ln[3:] for ln in lines if ln.startswith(b'vt ')] if want_uv else []
-            del lines
-            if vl:
-                if width is None:
-                    width = len(vl[0].split())
-                arr = np.fromstring(b' '.join(vl), sep=' ')
-                if arr.size != len(vl) * width:          # anchos distintos: línea a línea, con los 3 primeros
-                    arr = np.array([[float(x) for x in ln.split()[:3]] for ln in vl])
-                    width = 3 if width != 3 else width
-                    if Vs and Vs[0].shape[1] != 3:
+            for seg in _obj_segments(data):
+                fast = _obj_pure_block(seg, want_uv)
+                if fast is not None and fast[0] == 'skip':      # vt o vn que no se usan
+                    continue
+                if fast is not None and fast[0] == 'v':
+                    arr = fast[1]
+                    if width is None:
+                        width = arr.shape[1]
+                    if arr.shape[1] == width and (not Vs or Vs[0].shape[1] == width):
+                        Vs.append(arr)
+                        nv += len(arr)
+                        continue
+                elif fast is not None and fast[0] == 'f':
+                    F, FT = fast[1], fast[2]
+                    cur, curt = sum(len(v) for v in Vs), sum(len(v) for v in VTs)
+                    F[F < 0] += cur + 1
+                    Fs.append(F)
+                    if FT is not None:
+                        FT[FT < 0] += curt + 1
+                        FTs.append(FT)
+                    continue
+                lines = seg.split(b'\n')
+                del seg
+                vl = [ln[2:] for ln in lines if ln.startswith(b'v ')]
+                fl = [ln[2:] for ln in lines if ln.startswith(b'f ')]
+                tl = [ln[3:] for ln in lines if ln.startswith(b'vt ')] if want_uv else []
+                del lines
+                if vl:
+                    if width is None:
+                        width = len(vl[0].split())
+                    arr = np.fromstring(b' '.join(vl), sep=' ')
+                    if arr.size != len(vl) * width:          # anchos distintos: línea a línea, con los 3 primeros
+                        arr = np.array([[float(x) for x in ln.split()[:3]] for ln in vl])
+                        width = 3 if width != 3 else width
+                        if Vs and Vs[0].shape[1] != 3:
+                            Vs = [v[:, :3] for v in Vs]
+                    arr = arr.reshape(len(vl), -1)
+                    if Vs and arr.shape[1] != Vs[0].shape[1]:
+                        arr = arr[:, :3]
                         Vs = [v[:, :3] for v in Vs]
-                arr = arr.reshape(len(vl), -1)
-                if Vs and arr.shape[1] != Vs[0].shape[1]:
-                    arr = arr[:, :3]
-                    Vs = [v[:, :3] for v in Vs]
-                Vs.append(arr)
-                del vl
-            if tl:
-                VTs.append(np.array([[float(x) for x in ln.split()[:2]] for ln in tl])
-                           if len(tl) < 1000 else _obj_uv_block(tl))
-            if fl:
-                F, FT = _obj_faces(fl, want_uv)
-                del fl
-                cur, curt = sum(len(v) for v in Vs), sum(len(v) for v in VTs)
-                F[F < 0] += cur + 1                      # índices relativos (-1 = el último vértice leído)
-                Fs.append(F)
-                if FT is not None:
-                    FT[FT < 0] += curt + 1
-                    FTs.append(FT)
-            nv = sum(len(v) for v in Vs)
+                    Vs.append(arr)
+                    del vl
+                if tl:
+                    VTs.append(np.array([[float(x) for x in ln.split()[:2]] for ln in tl])
+                               if len(tl) < 1000 else _obj_uv_block(tl))
+                if fl:
+                    F, FT = _obj_faces(fl, want_uv)
+                    del fl
+                    cur, curt = sum(len(v) for v in Vs), sum(len(v) for v in VTs)
+                    F[F < 0] += cur + 1                      # índices relativos (-1 = el último vértice leído)
+                    Fs.append(F)
+                    if FT is not None:
+                        FT[FT < 0] += curt + 1
+                        FTs.append(FT)
+                nv = sum(len(v) for v in Vs)
     if not Vs or not Fs:
         return _obj_python(path)
     V = np.concatenate(Vs)
@@ -287,6 +310,55 @@ def _obj(path):
     elif why:
         out['note'] = f'sin la textura: {why}'
     return out
+
+
+_OBJ_KINDS = (b'v ', b'vt ', b'vn ', b'f ')
+
+
+def _obj_segments(data):
+    """Parte un bloque de un OBJ en tramos seguidos que empiezan por el mismo tipo de línea (v, vt, vn, f), sin
+    recorrerlo línea a línea: cada tramo acaba donde empieza el primer otro tipo. Un tramo puede llevar dentro líneas
+    de otros tipos (g, usemtl, #…): entonces no pasa la comprobación de _obj_pure_block y se lee línea a línea."""
+    out, i, n = [], 0, len(data)
+    while i < n:
+        kind = next((k for k in _OBJ_KINDS if data.startswith(k, i)), None)
+        ends = [data.find(b'\n' + k, i) for k in _OBJ_KINDS if k != kind]
+        ends = [e for e in ends if e >= 0]
+        j = min(ends) + 1 if ends else n
+        out.append(data[i:j])
+        i = j
+    return out
+
+
+def _obj_pure_block(data, want_uv):
+    """Un bloque de un OBJ que es todo líneas «v» o todo triángulos «f» (lo normal: cada tipo va seguido, millones
+    de líneas) se convierte de una vez, sin trocearlo en líneas: ('v', V) o ('f', F, FT). None si el bloque mezcla
+    tipos o formatos, o tiene comentarios o líneas vacías; entonces se lee línea a línea como siempre."""
+    if data.endswith(b'\r\n') or not data.endswith(b'\n'):
+        return None
+    n = data.count(b'\n')
+    first = data[:data.find(b'\n')]
+    for k in (b'vn ', b'vt '):
+        if first.startswith(k) and data.count(b'\n' + k) + 1 == n and (k == b'vn ' or not want_uv):
+            return ('skip',)
+    if first.startswith(b'v ') and data.count(b'\nv ') + 1 == n:
+        width = len(first.split()) - 1
+        arr = np.fromstring(data.replace(b'v ', b'  '), sep=' ')
+        return ('v', arr.reshape(n, width)) if width >= 3 and arr.size == n * width else None
+    if first.startswith(b'f ') and data.count(b'\nf ') + 1 == n:
+        toks = first.split()[1:]
+        if len(toks) != 3 or b'//' in first:
+            return None
+        m = toks[0].count(b'/') + 1
+        last = data[data.rfind(b'\n', 0, len(data) - 1) + 1:].split()
+        if len(last) != 4 or any(t.count(b'/') + 1 != m for t in toks + last[1:]):
+            return None
+        arr = np.fromstring(data.replace(b'f ', b'  ').replace(b'/', b' '), sep=' ')
+        if arr.size != n * 3 * m:
+            return None
+        arr = arr.reshape(n, 3, m).astype(np.int64)
+        return 'f', arr[:, :, 0], (arr[:, :, 1] if (want_uv and m >= 2) else None)
+    return None
 
 
 def _obj_uv_block(tl):
